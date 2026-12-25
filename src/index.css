@@ -1,4 +1,5 @@
 @import './legacy.css';
+@import './sheet.css';
 
 @tailwind base;
 @tailwind components;
@@ -24,10 +25,6 @@
   .container,
   .portfolio-section .container {
     max-width: 1200px;
-  }
-
-  .section-title {
-    font-size: clamp(2rem, 4.2vw, 3.25rem);
   }
 
   .hero-title {
@@ -142,10 +139,6 @@
 }
 
 @media (max-width: 768px) {
-  .section-title {
-    font-size: clamp(1.75rem, 8vw, 2.3rem);
-  }
-
   .hero-title {
     font-size: clamp(2.2rem, 10vw, 3rem);
   }
@@ -155,17 +148,17 @@
   }
 
   .cv-chatbot {
-    left: max(0.75rem, env(safe-area-inset-left));
-    right: auto;
+    left: auto;
+    right: max(0.75rem, env(safe-area-inset-right));
     bottom: max(0.75rem, env(safe-area-inset-bottom));
     gap: 0.5rem;
-    align-items: flex-start;
+    align-items: flex-end;
     max-width: none;
   }
 
   .back-to-top {
     right: max(0.75rem, env(safe-area-inset-right));
-    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 62px);
     width: 50px;
     height: 50px;
     font-size: 1.05rem;

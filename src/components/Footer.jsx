@@ -1,13 +1,5 @@
-export default function Footer({ links = [], social = [] }) {
+export default function Footer({ links = [], moreLinks = [], social = [], email }) {
   const year = new Date().getFullYear()
-
-  const quickLinks = links.filter((link) => ['home', 'about', 'portfolio', 'research'].includes(link.id))
-  const moreLinks = [
-    { id: 'startups', label: 'Startups' },
-    { id: 'achievements', label: 'Achievements' },
-    { id: 'blogs', label: 'Blog' },
-    { id: 'contact', label: 'Contact' },
-  ]
 
   const footerSocial = social.filter((item) => ['LinkedIn', 'GitHub', 'Twitter', 'Medium'].includes(item.label))
 
@@ -29,7 +21,8 @@ export default function Footer({ links = [], social = [] }) {
               <span className="logo-text">Sushan Adhikari</span>
             </div>
             <p className="footer-description">
-              Computer Engineering graduate focused on AI/ML, NLP, Computer Vision, and MLOps.
+              Computer Engineering graduate working on low-resource NLP, retrieval-augmented generation and the evaluation
+              of language models.
             </p>
             <a href="/Sushan_Adhikari_CV.pdf" download="Sushan_Adhikari_CV.pdf" className="footer-cv-link">
               <i className="fas fa-download"></i>
@@ -55,7 +48,7 @@ export default function Footer({ links = [], social = [] }) {
             <div className="footer-section">
               <h4>Quick Links</h4>
               <ul>
-                {quickLinks.map((link) => (
+                {links.map((link) => (
                   <li key={link.id}>
                     <a href={`#${link.id}`}>{link.label}</a>
                   </li>
@@ -79,8 +72,8 @@ export default function Footer({ links = [], social = [] }) {
               <ul>
                 <li>
                   <i className="fas fa-envelope"></i>{' '}
-                  <a href="mailto:sushan.adhikari2060@gmail.com" style={{ color: 'inherit', textDecoration: 'none' }}>
-                    sushan.adhikari2060@gmail.com
+                  <a href={`mailto:${email}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                    {email}
                   </a>
                 </li>
                 <li>

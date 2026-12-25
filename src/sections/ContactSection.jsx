@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import Section from '../components/Section'
 import { track } from '../lib/analytics'
 
 const RATE_LIMIT_STORAGE_KEY = 'contact-form-rate-v1'
@@ -260,136 +261,123 @@ export default function ContactSection({ data }) {
   }
 
   return (
-    <section className="section contact-section" id="contact">
-      <div className="container">
-        <div className="section-header">
-          <h2 className="section-title">
-            Let's <span className="gradient-text">Connect</span>
-          </h2>
-        </div>
-
-        <div className="contact-content">
-          <div className="contact-left">
-            <div className="contact-text">
-              <h3>Ready to collaborate?</h3>
-              <p>{data.lead}</p>
-            </div>
-
-            <div className="contact-info">
-              {data.methods.map((method) => (
-                <div className="contact-method" key={method.label}>
-                  <div className="contact-icon">
-                    <i className={method.iconClass}></i>
-                  </div>
-                  <div className="contact-method-info">
-                    <h4>{method.label}</h4>
-                    <p>
-                      {method.label === 'Email' ? (
-                        <a href={`mailto:${method.value}`} style={{ color: 'inherit', textDecoration: 'none' }}>
-                          {method.value}
-                        </a>
-                      ) : method.label === 'Phone' ? (
-                        <a
-                          href={`tel:${method.value.replace(/[^+\d]/g, '')}`}
-                          style={{ color: 'inherit', textDecoration: 'none' }}
-                        >
-                          {method.value}
-                        </a>
-                      ) : (
-                        method.value
-                      )}
-                    </p>
-                  </div>
+    <Section id="contact" title="Contact" intro={<p>{data.lead}</p>}>
+      <div className="contact-content">
+        <div className="contact-left">
+          <div className="contact-info">
+            {data.methods.map((method) => (
+              <div className="contact-method" key={method.label}>
+                <div className="contact-icon">
+                  <i className={method.iconClass}></i>
                 </div>
+                <div className="contact-method-info">
+                  <h4>{method.label}</h4>
+                  <p>
+                    {method.label === 'Email' ? (
+                      <a href={`mailto:${method.value}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                        {method.value}
+                      </a>
+                    ) : method.label === 'Phone' ? (
+                      <a
+                        href={`tel:${method.value.replace(/[^+\d]/g, '')}`}
+                        style={{ color: 'inherit', textDecoration: 'none' }}
+                      >
+                        {method.value}
+                      </a>
+                    ) : (
+                      method.value
+                    )}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="contact-social">
+            <h4>Find me on social media</h4>
+            <div className="social-links">
+              {data.social.map((social) => (
+                <a
+                  key={social.label}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="social-link"
+                  aria-label={social.label}
+                >
+                  <i className={social.iconClass}></i>
+                </a>
               ))}
             </div>
-
-            <div className="contact-social">
-              <h4>Find me on social media</h4>
-              <div className="social-links">
-                {data.social.map((social) => (
-                  <a
-                    key={social.label}
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="social-link"
-                    aria-label={social.label}
-                  >
-                    <i className={social.iconClass}></i>
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="contact-right">
-            <form className="contact-form" onSubmit={handleSubmit} ref={formRef} onFocusCapture={() => setHumanInteracted(true)}>
-              <input type="hidden" name="from_name" />
-              <input type="hidden" name="email_id" />
-              <input type="hidden" name="reply_to" />
-              <input
-                type="text"
-                name="company"
-                tabIndex={-1}
-                autoComplete="off"
-                aria-hidden="true"
-                style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }}
-              />
-              <input
-                type="text"
-                name="website"
-                tabIndex={-1}
-                autoComplete="off"
-                aria-hidden="true"
-                style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }}
-              />
-              <div className="form-group">
-                <div className="input-group">
-                  <input id="contact-name" type="text" name="name" required placeholder=" " maxLength={80} minLength={2} />
-                  <label htmlFor="contact-name">Your Name</label>
-                </div>
-              </div>
-
-              <div className="form-group">
-                <div className="input-group">
-                  <input id="contact-email" type="email" name="email" required placeholder=" " maxLength={120} />
-                  <label htmlFor="contact-email">Your Email</label>
-                </div>
-              </div>
-
-              <div className="form-group">
-                <div className="input-group">
-                  <input id="contact-subject" type="text" name="subject" required placeholder=" " maxLength={140} minLength={3} />
-                  <label htmlFor="contact-subject">Subject</label>
-                </div>
-              </div>
-
-              <div className="form-group">
-                <div className="input-group">
-                  <textarea id="contact-message" name="message" rows="5" required placeholder=" " maxLength={1200} minLength={20}></textarea>
-                  <label htmlFor="contact-message">Your Message</label>
-                </div>
-              </div>
-
-              <button type="submit" className="btn btn-primary" disabled={isSubmitBlocked}>
-                <span>
-                  {status === 'loading' ? 'Sending...' : isCoolingDown ? `Retry in ${cooldownSeconds}s` : 'Send Message'}
-                </span>
-                <i className={status === 'loading' ? 'fas fa-spinner fa-spin' : 'fas fa-paper-plane'}></i>
-              </button>
-
-              {isCoolingDown ? (
-                <div className="mt-2 text-sm font-medium text-[var(--text-muted)]" aria-live="polite">
-                  Cooldown active: {cooldownSeconds}s
-                </div>
-              ) : null}
-
-              <div className={`form-message${status !== 'idle' ? ` show ${status}` : ''}`}>{message}</div>
-            </form>
           </div>
         </div>
+
+        <div className="contact-right">
+          <form className="contact-form" onSubmit={handleSubmit} ref={formRef} onFocusCapture={() => setHumanInteracted(true)}>
+            <input type="hidden" name="from_name" />
+            <input type="hidden" name="email_id" />
+            <input type="hidden" name="reply_to" />
+            <input
+              type="text"
+              name="company"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }}
+            />
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }}
+            />
+            <div className="form-group">
+              <div className="input-group">
+                <input id="contact-name" type="text" name="name" required placeholder=" " maxLength={80} minLength={2} />
+                <label htmlFor="contact-name">Your Name</label>
+              </div>
+            </div>
+
+            <div className="form-group">
+              <div className="input-group">
+                <input id="contact-email" type="email" name="email" required placeholder=" " maxLength={120} />
+                <label htmlFor="contact-email">Your Email</label>
+              </div>
+            </div>
+
+            <div className="form-group">
+              <div className="input-group">
+                <input id="contact-subject" type="text" name="subject" required placeholder=" " maxLength={140} minLength={3} />
+                <label htmlFor="contact-subject">Subject</label>
+              </div>
+            </div>
+
+            <div className="form-group">
+              <div className="input-group">
+                <textarea id="contact-message" name="message" rows="5" required placeholder=" " maxLength={1200} minLength={20}></textarea>
+                <label htmlFor="contact-message">Your Message</label>
+              </div>
+            </div>
+
+            <button type="submit" className="btn btn-primary" disabled={isSubmitBlocked}>
+              <span>
+                {status === 'loading' ? 'Sending...' : isCoolingDown ? `Retry in ${cooldownSeconds}s` : 'Send Message'}
+              </span>
+              <i className={status === 'loading' ? 'fas fa-spinner fa-spin' : 'fas fa-paper-plane'}></i>
+            </button>
+
+            {isCoolingDown ? (
+              <div className="mt-2 text-sm font-medium text-[var(--text-muted)]" aria-live="polite">
+                Cooldown active: {cooldownSeconds}s
+              </div>
+            ) : null}
+
+            <div className={`form-message${status !== 'idle' ? ` show ${status}` : ''}`}>{message}</div>
+          </form>
+        </div>
       </div>
-    </section>
+    </Section>
   )
 }

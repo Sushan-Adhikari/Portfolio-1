@@ -1,28 +1,25 @@
 import Footer from './components/Footer'
 import Navbar from './components/Navbar'
 import CVChatbot from './components/CVChatbot'
-import CustomCursor from './components/CustomCursor'
-import { useHideLoadingScreen } from './hooks/useHideLoadingScreen'
 import { useBackToTop } from './hooks/useBackToTop'
-import { useHeroParallax } from './hooks/useHeroParallax'
-import { useTiltCards } from './hooks/useTiltCards'
-import { useEqualizeGridHeights } from './hooks/useEqualizeGridHeights'
 import {
   aboutData,
   achievementData,
-  blogData,
   certificationData,
   contactData,
   experienceData,
   heroData,
+  leadershipData,
   navLinks,
   projectData,
+  publishedPosts,
   researchData,
+  secondaryLinks,
   startupData,
   testimonialData,
 } from './data/siteData'
 import AboutSection from './sections/AboutSection'
-import AchievementsSection from './sections/AchievementsSection'
+import AchievementsSection, { LeadershipSection } from './sections/AchievementsSection'
 import BlogSection from './sections/BlogSection'
 import CertificationsSection from './sections/CertificationsSection'
 import ContactSection from './sections/ContactSection'
@@ -33,12 +30,10 @@ import ResearchSection from './sections/ResearchSection'
 import StartupsSection from './sections/StartupsSection'
 import TestimonialsSection from './sections/TestimonialsSection'
 
+const contactEmail = contactData.methods.find((method) => method.label === 'Email')?.value
+
 function App() {
-  useHideLoadingScreen()
   const showBackToTop = useBackToTop(300)
-  useHeroParallax()
-  useTiltCards()
-  useEqualizeGridHeights()
 
   return (
     <div className="main-content">
@@ -46,40 +41,25 @@ function App() {
         Skip to content
       </a>
 
-      <div className="loading-screen" id="loadingScreen">
-        <div className="loader">
-          <div className="loader-circle"></div>
-          <div className="loader-text">Loading Sushan Adhikari&apos;s portfolio...</div>
-        </div>
-      </div>
-
-      <div className="particles-container">
-        <div className="particle"></div>
-        <div className="particle"></div>
-        <div className="particle"></div>
-        <div className="particle"></div>
-        <div className="particle"></div>
-      </div>
-
-      <Navbar links={navLinks} />
+      <Navbar links={navLinks} moreLinks={secondaryLinks} />
 
       <main className="main-wrapper" id="main-content" tabIndex={-1}>
         <Hero data={heroData} />
         <AboutSection data={aboutData} />
-        <PortfolioSection data={projectData} />
         <ResearchSection data={researchData} />
-        <StartupsSection data={startupData} />
         <ExperienceSection data={experienceData} />
-        <CertificationsSection data={certificationData} />
+        <PortfolioSection data={projectData} />
+        <StartupsSection data={startupData} />
         <AchievementsSection data={achievementData} />
+        <LeadershipSection data={leadershipData} />
+        <CertificationsSection data={certificationData} skills={aboutData.skills} />
         <TestimonialsSection data={testimonialData} />
-        <BlogSection data={blogData} />
+        <BlogSection posts={publishedPosts} />
         <ContactSection data={contactData} />
       </main>
 
-      <Footer links={navLinks} social={contactData.social} />
+      <Footer links={navLinks} moreLinks={secondaryLinks} social={contactData.social} email={contactEmail} />
       <CVChatbot />
-      <CustomCursor />
 
       <button
         className={`back-to-top${showBackToTop ? ' show visible' : ''}`}

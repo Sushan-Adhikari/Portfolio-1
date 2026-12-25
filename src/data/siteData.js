@@ -1,9 +1,9 @@
 export const navLinks = [
   { id: 'home', label: 'Home' },
   { id: 'about', label: 'About' },
-  { id: 'portfolio', label: 'Portfolio' },
   { id: 'research', label: 'Research' },
   { id: 'experience', label: 'Experience' },
+  { id: 'portfolio', label: 'Projects' },
   { id: 'contact', label: 'Contact' },
 ]
 
@@ -18,15 +18,16 @@ export const heroData = {
   },
   typewriterTexts: [
     'AI/ML Researcher',
-    'Co-founder, Nurvexa',
-    'NLP · RAG · Explainable AI',
+    'Teaching Assistant, KU',
+    'Co-founder, Nurvexa Labs',
+    'NLP, RAG and evaluation',
   ],
   description:
-    'I build and publish in low-resource NLP, LLM alignment, retrieval-augmented generation, and explainable AI. First author on an ACM ICAIL 2026 paper on Nepali-English legal machine translation, with five total publications across NLP, computer vision, and applied ML. Currently co-founding Nurvexa, an AI medical exam-prep platform deployed in Nepal.',
+    "I work on low-resource NLP, retrieval-augmented generation, and how to tell when a language model's answer can be trusted. I am first author of an ACM ICAIL 2026 paper on Nepali-English legal translation, a teaching assistant at Kathmandu University, and co-founder of Nurvexa Labs, an AI medical-education platform with more than 1,800 registered signups.",
   stats: [
-    { value: '5', label: 'Publications' },
-    { value: '300K+', label: 'Users Impacted' },
-    { value: '2', label: 'AI Startups' },
+    { value: '4', label: 'Peer-reviewed papers' },
+    { value: '1,800+', label: 'Nurvexa signups' },
+    { value: '3.90/4.00', label: 'CGPA' },
   ],
   actions: [
     {
@@ -72,562 +73,493 @@ export const heroData = {
 }
 
 export const aboutData = {
-  title: 'About Me',
-  heading: 'From Research to Production AI Systems',
+  title: 'About',
   paragraphs: [
-    'I am a Computer Engineering graduate from Kathmandu University (CGPA 3.90/4.0), with an exchange semester at IIT Palakkad. My work spans low-resource NLP, LLM alignment, retrieval-augmented generation, and explainable AI.',
-    'I am first author on an ACM ICAIL 2026 paper on Nepali-English legal machine translation, with five total publications spanning legal NLP, tiny-LLM ethical reasoning, deepfake detection, and physics-informed hydrology — plus ongoing preprints in RAG and explainability.',
-    'As co-founder of Nurvexa, I build AI systems that ship: a RAG-based medical exam-prep platform deployed for nursing students in Nepal. I have also built real-time computer-vision inference pipelines at KyraWorks and contributed to Nepal’s national pension platform, which serves 300k+ users.',
+    'I started working on Nepali-English legal translation because the corpus I needed did not exist. With my supervisors and bilingual reviewers at Kathmandu University, I built one of 5,024 verified sentence pairs. When we trained one model on both directions together, translation into English improved and translation into Nepali got worse. That result became my first-authored paper at ACM ICAIL 2026.',
+    'Evaluation has been the hard part of most of my work. At Nurvexa Labs, early answers from our retrieval system could be wrong while sounding sure. I am interested in when a language model has enough evidence to answer, and what it should do when it does not.',
+    'I hold a B.E. in Computer Engineering from Kathmandu University (CGPA 3.90/4.00), with an exchange semester at IIT Palakkad.',
   ],
-  highlights: [
+  interests: [
+    'Low-resource and multilingual NLP',
+    'Retrieval-augmented generation',
+    'Evaluation and interpretability of language models',
+    'AI for health and education',
+  ],
+  news: [
+    { date: 'Dec 2026', text: 'Started as a teaching assistant in Computer Science and Engineering at Kathmandu University.' },
+    { date: 'Jul 2026', text: 'Awarded my B.E. in Computer Engineering, First Division with Distinction.' },
     {
-      iconClass: 'fas fa-graduation-cap',
-      title: 'Education',
-      detail: 'Kathmandu University (B.Eng.) + IIT Palakkad Exchange',
-    },
-    {
-      iconClass: 'fas fa-code',
-      title: 'Core Focus',
-      detail: 'Low-Resource NLP, LLM Alignment, RAG, and XAI',
-    },
-    {
-      iconClass: 'fas fa-award',
-      title: 'Recognition',
-      detail: 'ACM ICAIL 2026 (First Author), KUSET Publications, Hult Prize',
+      date: 'Jun 2026',
+      text: 'Our paper on Nepali-English legal translation appeared at ACM ICAIL 2026 in Singapore.',
+      href: '#research',
     },
   ],
-  skillsTitle: 'Stack Used Till Date',
+  skillsTitle: 'Technical skills',
   skills: [
     {
-      title: 'Languages & ML',
-      iconClass: 'fas fa-brain',
-      tags: ['Python', 'PyTorch', 'Scikit-Learn', 'OpenCV', 'YOLOv8', 'Pandas', 'NumPy', 'HuggingFace'],
+      title: 'Programming and ML',
+      tags: ['Python', 'C', 'C++', 'SQL', 'TypeScript', 'PyTorch', 'Hugging Face', 'scikit-learn', 'OpenCV', 'LoRA/QLoRA'],
     },
     {
-      title: 'Inference & CV',
-      iconClass: 'fas fa-video',
-      tags: ['NVIDIA DeepStream', 'Triton Inference Server', 'GStreamer', 'TensorRT'],
+      title: 'NLP and evaluation',
+      tags: ['mBART-50', 'NLLB-200', 'BPE', 'Sentence-BERT', 'SciBERT', 'corpus alignment', 'evaluation pipelines'],
     },
     {
-      title: 'MLOps & Backend',
-      iconClass: 'fas fa-cloud',
-      tags: ['Docker', 'AWS', 'Git', 'FastAPI', 'PostgreSQL', 'Redis'],
+      title: 'Retrieval and AI systems',
+      tags: ['RAG', 'pgvector/HNSW', 'PostgreSQL full-text search', 'ONNX', 'cross-encoder reranking', 'tool-using LLM systems'],
     },
     {
-      title: 'Other',
-      iconClass: 'fas fa-code',
-      tags: ['ChromaDB', 'LangChain', 'LaTeX/Overleaf'],
+      title: 'Inference and infrastructure',
+      tags: ['NVIDIA DeepStream', 'Triton Inference Server', 'TensorRT', 'Docker', 'Redis', 'AWS', 'Terraform', 'GitHub Actions'],
     },
-  ],
-  techShowcase: [
-    { name: 'Python', icon: 'python', color: '#3776AB', logo: '/img/tech/python.png' },
-    { name: 'PyTorch', icon: 'pytorch', color: '#EE4C2C', logo: '/img/tech/pytorch.png' },
-    { name: 'Scikit-learn', icon: 'scikitlearn', color: '#F7931E', logo: '/img/tech/scikit.png' },
-    { name: 'OpenCV', icon: 'opencv', color: '#5C3EE8', logo: '/img/tech/opencv.png' },
-    { name: 'YOLOv8', icon: 'yolo', color: '#7C3AED', logo: '/img/tech/yolo.png' },
-    { name: 'NVIDIA DeepStream', icon: 'nvidia', color: '#76B900', logo: '/img/tech/deepstream.png' },
-    { name: 'Triton Inference', icon: 'triton', color: '#475569', logo: '/img/tech/triton.png' },
-    { name: 'GStreamer', icon: 'gstreamer', color: '#1F2937', logo: '/img/tech/gstreamer.png' },
-    { name: 'FastAPI', icon: 'fastapi', color: '#009688', logo: '/img/tech/fastapi.svg' },
-    { name: 'PostgreSQL', icon: 'postgresql', color: '#336791', logo: '/img/tech/postgres.png' },
-    { name: 'Docker', icon: 'docker', color: '#2496ED', logo: '/img/tech/docker.webp' },
-    { name: 'AWS', icon: 'aws', color: '#FF9900', logo: '/img/tech/aws.png' },
+    {
+      title: 'Development',
+      tags: ['PostgreSQL', 'FastAPI', 'Django REST', 'Next.js', 'React', 'Git', 'LaTeX'],
+    },
   ],
 }
 
 export const projectData = {
-  title: 'Featured Projects',
+  title: 'Projects',
   items: [
     {
-      title: 'AgniNetra: AI Fire Detection',
-      description:
-        "Fine-tuned YOLOv8n for real-time fire and smoke detection on a Raspberry Pi, with an ESP32 GPS/GPRS module for location-tagged alerts — built in response to Nepal's 6,279 recorded forest fires in 2021.",
-      tech: ['Python', 'YOLOv8n', 'Raspberry Pi', 'ESP32'],
-      image: '/img/agni-netra-project.jpg',
-      alt: 'AgniNetra project preview',
-      links: [
-        {
-          label: 'Code',
-          href: 'https://github.com/Sushan-Adhikari/Agni-Netra',
-          iconClass: 'fab fa-github',
-          external: true,
-        },
-      ],
-    },
-    {
-      title: 'AlgoRAG: RAG for CS Education',
-      description:
-        'Five-stage retrieval-augmented generation pipeline over 1,200+ theoretical CS artifacts, combining dense and sparse retrieval with a pedagogical re-ranker for algorithm and complexity-theory education.',
-      tech: ['RAG', 'ChromaDB', 'LangChain'],
-      image: '/img/sushan-logo-512.webp',
-      alt: 'AlgoRAG project logo',
-      links: [
-        {
-          label: 'Code',
-          href: 'https://github.com/Sushan-Adhikari/AlgoRAG',
-          iconClass: 'fab fa-github',
-          external: true,
-        },
-      ],
+      title: 'LegalNLP corpus',
+      date: '2025 - 2026',
+      description: 'A 5,024-pair Nepali-English legal parallel corpus, released publicly with the translation training code.',
+      tech: ['mBART-50', 'NLLB-200', 'PyTorch'],
+      image: { src: '/img/projects/legal-corpus-640.webp', width: 640, height: 226, fit: 'contain' },
+      alt: 'Histograms of English and Nepali sentence lengths in the legal corpus',
+      links: [{ label: 'Code and corpus', href: 'https://github.com/Sushan-Adhikari/LegalNLP' }],
     },
     {
       title: 'ManimCalc-1493',
-      description:
-        'The largest execution-validated Manim calculus animation dataset (1,493 scripts across 20 function categories), built with a four-stage syntax-to-execution validation pipeline.',
-      tech: ['Python', 'Manim', 'LLM Fine-Tuning'],
-      image: '/img/sushan-logo-512.webp',
-      alt: 'ManimCalc-1493 project logo',
-      links: [
-        {
-          label: 'Code',
-          href: 'https://github.com/Sushan-Adhikari/Manim_Visualize',
-          iconClass: 'fab fa-github',
-          external: true,
-        },
-      ],
+      date: '2026',
+      description: '1,493 execution-validated scripts for calculus animations, across 20 function categories.',
+      tech: ['Python', 'Manim', 'QLoRA'],
+      image: { src: '/img/projects/manimcalc-640.webp', width: 640, height: 360, fit: 'dark' },
+      alt: 'Animation frame showing the graph of minus tanh x with its tangent line and derivative steps',
+      links: [{ label: 'Code', href: 'https://github.com/Sushan-Adhikari/Manim_Visualize' }],
     },
     {
-      title: 'Statistics & Probability for ML',
+      title: 'Agni Netra: forest fire detection',
+      date: '2024',
       description:
-        'Public, daily-updated compendium of probability theory, MLE/MAP, Bayesian inference, Gaussian processes, information theory, and concentration inequalities, with NumPy implementations.',
-      tech: ['Python', 'NumPy', 'Probability Theory'],
-      image: '/img/sushan-logo-512.webp',
-      alt: 'Statistics and Probability for ML repository logo',
-      links: [
-        {
-          label: 'Code',
-          href: 'https://github.com/Sushan-Adhikari/statistics-probability-ml',
-          iconClass: 'fab fa-github',
-          external: true,
-        },
-      ],
+        'Fine-tuned YOLOv8n to detect smoke and fire on a Raspberry Pi, with an ESP32 module for location-tagged alerts.',
+      tech: ['YOLOv8n', 'Raspberry Pi', 'ESP32'],
+      image: { src: '/img/projects/agni-netra-640.webp', width: 550, height: 158 },
+      alt: 'Forest fire photos with detection boxes drawn around the flames',
+      links: [{ label: 'Code', href: 'https://github.com/Sushan-Adhikari/Agni-Netra' }],
     },
     {
-      title: 'MastiskaTrack: AI Mental Health',
-      description:
-        'AI-powered mental health assessment workflow using NLP pipelines and LLM-assisted insights.',
-      tech: ['NLP', 'LLMs', 'LangChain'],
-      image: '/img/mastiska-project.png',
-      alt: 'MastiskaTrack project preview',
-      links: [
-        {
-          label: 'Code',
-          href: 'https://github.com/Sushan-Adhikari/MastiskaTrack',
-          iconClass: 'fab fa-github',
-          external: true,
-        },
-      ],
+      title: 'Dr. Fish: fish disease and algae bloom detection',
+      date: '2023 - 2025',
+      description: 'Computer vision and IoT parts for aquaculture monitoring. Hult Prize OnCampus winner.',
+      tech: ['Computer vision', 'IoT'],
+      image: { src: '/img/projects/dr-fish-640.webp', width: 640, height: 640 },
+      alt: 'Illustration of a hand holding a globe filled with fish and marine life',
+      links: [],
     },
     {
-      title: 'Insurance Fraud Detection',
-      description:
-        'Machine learning system for detecting fraudulent insurance claims using structured risk signals. Case data and implementation are currently under investigation and not publicly shareable.',
-      tech: ['Python', 'Scikit-learn', 'Pandas'],
-      image: '/img/fraud-detection-project.webp',
-      alt: 'Insurance fraud project preview',
-      links: [
-        {
-          label: 'Under Investigation',
-          href: '#contact',
-          iconClass: 'fas fa-lock',
-          external: false,
-        },
-      ],
+      title: 'MastiskaTrack',
+      date: '2023',
+      description: 'AI-assisted mental health assessment. AI Crusade Health Track winner.',
+      tech: ['NLP', 'LLMs'],
+      image: { src: '/img/projects/mastiskatrack-640.webp', width: 640, height: 267 },
+      alt: 'Illustration of a head in profile with flowers growing inside it and two people talking',
+      links: [{ label: 'Code', href: 'https://github.com/Sushan-Adhikari/MastiskaTrack' }],
     },
     {
-      title: 'Pension Management Platform (Nepal)',
-      description:
-        'Designed the UI/UX and 50+ database schemas, and integrated anti-spoofing liveness detection (Amazon Rekognition), for Nepal’s national pension platform (300k+ users).',
-      tech: ['Spring Boot', 'PostgreSQL', 'AWS Rekognition'],
-      image: '/img/sushan-logo-512.webp',
-      alt: 'Pension management platform logo',
+      title: 'Cosmira',
+      date: '2024',
+      description: "Interactive space-education web app. NASA Space Apps Nepal People's Choice Award.",
+      tech: ['Web app', 'Education'],
+      image: { src: '/img/projects/cosmira-640.webp', width: 480, height: 270 },
+      alt: 'A model of the solar system beneath a large image of Earth at night',
       links: [
         {
-          label: 'Official System',
-          href: 'https://ipmsv2.fcgo.gov.np/#/login',
-          iconClass: 'fas fa-external-link-alt',
-          external: true,
-        },
-        {
-          label: 'Launch Coverage',
-          href: 'https://www.gadgetbytenepal.com/nepal-e-pension-verification-system/',
-          iconClass: 'far fa-newspaper',
-          external: true,
-        },
-        {
-          label: 'TechPana Coverage',
-          href: 'https://techpana.com/2026/156133/government-launches-e-pension-system-allowing-retirees-to-renew-pensions-digitally',
-          iconClass: 'far fa-newspaper',
-          external: true,
-        },
-      ],
-    },
-    {
-      title: 'Mercuri.world Job Taxonomy',
-      description:
-        'Sole Nepali member among 150+ global volunteers; designed job taxonomy and pipeline planning for a mental-health employment platform.',
-      tech: ['Data Taxonomy', 'Pipeline Design'],
-      image: '/img/sushan-logo-512.webp',
-      alt: 'Mercuri recommendation pipeline logo',
-      links: [
-        {
-          label: 'Website',
-          href: 'https://mercuri.world/our-team',
-          iconClass: 'fas fa-external-link-alt',
-          external: true,
+          label: 'Certificate',
+          href: 'https://drive.google.com/file/d/1_26SMajCbQyXCyQlm-jzeug-TPOgCOm2/view?usp=sharing',
         },
       ],
     },
   ],
+  more: [
+    {
+      title: 'National pension platform, Nepal',
+      date: '2025',
+      description:
+        'Designed the UI/UX and 50+ database schemas, and contributed liveness detection with Amazon Rekognition.',
+      tech: ['Spring Boot', 'PostgreSQL', 'Amazon Rekognition'],
+      links: [
+        { label: 'Official system', href: 'https://ipmsv2.fcgo.gov.np/#/login' },
+        {
+          label: 'GadgetByte coverage',
+          href: 'https://www.gadgetbytenepal.com/nepal-e-pension-verification-system/',
+        },
+        {
+          label: 'TechPana coverage',
+          href: 'https://techpana.com/2026/156133/government-launches-e-pension-system-allowing-retirees-to-renew-pensions-digitally',
+        },
+      ],
+    },
+    {
+      title: 'Statistics and probability for ML',
+      description: 'Public notes with NumPy implementations.',
+      tech: ['Python', 'NumPy'],
+      links: [{ label: 'Code', href: 'https://github.com/Sushan-Adhikari/statistics-probability-ml' }],
+    },
+  ],
 }
 
+// Each paper may carry one `figure`: `src` is the path without its "-<width>.webp"
+// suffix, `widths` are the sizes in public/img/research, and `href` is the paper.
 export const researchData = {
-  title: 'Research Publications',
-  intro: 'Peer-reviewed publications and preprints in low-resource NLP, LLM alignment, RAG, and explainable AI.',
+  title: 'Research',
+  intro: 'Four peer-reviewed papers, and three preprints or manuscripts.',
   scholarLink: 'https://scholar.google.com/citations?user=k3_mHJUAAAAJ',
+  groups: [
+    { id: 'peer-reviewed', title: 'Peer-reviewed' },
+    { id: 'preprint', title: 'Preprints and ongoing work' },
+  ],
   papers: [
     {
-      iconClass: 'fas fa-language',
+      group: 'peer-reviewed',
       title: 'Directional Asymmetry in Low-Resource Legal Machine Translation: A Nepali-English Case Study',
-      authors: ['Sushan Adhikari', 'S. Sharma', 'D. Lamichhane', 'R. Chulyadyo', 'B. K. Bal'],
-      venue: 'ACM ICAIL 2026',
+      authors: ['Sushan Adhikari', 'S. Sharma', 'B. K. Bal', 'D. Lamichhane', 'R. Chulyadyo'],
+      authorNote: 'First and corresponding author',
+      venue: 'ACM ICAIL 2026, demonstration paper',
       date: 'Jun 2026',
       note: 'DOI processing',
-      status: 'Published',
-      statusClass: '',
       descriptionLines: [
-        'Built the first public Nepali-English legal parallel corpus (5,024 pairs) and found translation quality is direction-dependent — bidirectional training gained BLEU on Nepali→English but lost it on English→Nepali.',
+        'Built and released a corpus of 5,024 verified Nepali-English legal sentence pairs, and compared six training setups across mBART-50 and NLLB-200. Training mBART-50 on both directions together raised Nepali-to-English BLEU by 4.92 points and lowered English-to-Nepali by 6.34, while NLLB-200 did not show that drop.',
       ],
-      tags: ['Legal NLP', 'Machine Translation', 'Low-Resource NLP'],
+      tags: ['Legal NLP', 'Machine translation', 'Low-resource NLP'],
+      figure: {
+        src: '/img/research/legal-bleu',
+        widths: [480, 960],
+        width: 960,
+        height: 407,
+        alt: 'Bar chart of BLEU scores. For mBART-50, training on both directions raises Nepali to English from 49.05 to 53.97 and lowers English to Nepali from 36.60 to 30.26. For NLLB-200, both directions rise.',
+        caption: 'Training on both directions helped Nepali to English but hurt English to Nepali for mBART-50.',
+        href: 'http://camps.aptaracorp.com//ACM_PMS/PMS/ACM/ICAIL2026/74/10935027-8d1f-11f1-949e-16ffef0ebbf1/OUT/icail2026-74.html',
+      },
       links: [
-        {
-          label: 'Manuscript',
-          href: 'http://camps.aptaracorp.com//ACM_PMS/PMS/ACM/ICAIL2026/74/10935027-8d1f-11f1-949e-16ffef0ebbf1/OUT/icail2026-74.html',
-          iconClass: 'fas fa-file-pdf',
-        },
-        {
-          label: 'GitHub',
-          href: 'https://github.com/Sushan-Adhikari/LegalNLP',
-          iconClass: 'fab fa-github',
-        },
+        { label: 'Manuscript', href: 'http://camps.aptaracorp.com//ACM_PMS/PMS/ACM/ICAIL2026/74/10935027-8d1f-11f1-949e-16ffef0ebbf1/OUT/icail2026-74.html' },
+        { label: 'Code and corpus', href: 'https://github.com/Sushan-Adhikari/LegalNLP' },
         {
           label: 'Poster',
           href: 'https://drive.google.com/file/d/1Khaj4Ls5tq9IS_ytoXCU6vVa9b5QLJya/view?usp=sharing',
-          iconClass: 'fas fa-file-lines',
         },
         {
-          label: 'Acceptance Email',
+          label: 'Acceptance email',
           href: 'https://drive.google.com/file/d/1DfY9lvDPHF1mADP0wmQ4X4L4BdBLcqU6/view?usp=sharing',
-          iconClass: 'fas fa-envelope-open-text',
         },
       ],
+      bibtex: `@inproceedings{adhikari2026directional,
+  title     = {Directional Asymmetry in Low-Resource Legal Machine Translation: A Nepali-English Case Study},
+  author    = {Adhikari, Sushan and Sharma, S. and Bal, B. K. and Lamichhane, D. and Chulyadyo, R.},
+  booktitle = {21st International Conference on Artificial Intelligence and Law (ICAIL 2026)},
+  address   = {Singapore},
+  year      = {2026},
+  doi       = {10.1145/3836937.3837011}
+}`,
     },
     {
-      iconClass: 'fas fa-brain',
-      title: 'Enhancing Ethical Reasoning in Tiny LLMs via Fine-Tuning and Multi-Agent Consensus',
-      authors: ['Sushan Adhikari', 'S. Sharma', 'D. Lamichhane', 'S. Sigdel'],
-      venue: 'KUSET Vol. 18 No. 2',
-      date: 'Dec 2024',
-      status: 'Published',
-      statusClass: '',
+      group: 'peer-reviewed',
+      title: 'Physics-Informed Data Augmentation for Sediment Concentration Prediction in Data-Scarce Himalayan Rivers',
+      authors: ['U. Adhikari', 'M. R. Kafle', 'Sushan Adhikari'],
+      venue: 'InJET-InDev, vol. 2, no. 2, pp. 113-123',
+      date: '2026',
       descriptionLines: [
-        'Fine-tuned three TinyLlama-1.1B agents — utilitarian, deontological, and virtue-ethics — and combined them via confidence-weighted consensus, validated by a 55-participant human study.',
+        'Tested ten classical and physics-informed data-augmentation methods on 51 years of Budhigandaki River records. The physics-informed ensemble cut RMSE by 24.3% and MAE by 47.6% against the classical ensemble. I did the machine learning and data-processing experiments.',
       ],
-      tags: ['Tiny LLMs', 'LLM Alignment', 'Multi-Agent Systems'],
+      tags: ['Physics-informed ML', 'Hydrology', 'Data augmentation'],
+      figure: {
+        src: '/img/research/sediment-basin',
+        widths: [360, 650],
+        width: 650,
+        height: 764,
+        alt: 'Elevation map of the Budhigandaki river basin showing the river network, a hydrological station and the dam site, with an inset locating the basin in Nepal.',
+        caption: 'Budhigandaki basin, Nepal. From Adhikari et al. 2026,',
+        license: { label: 'CC BY 4.0', href: 'https://creativecommons.org/licenses/by/4.0/' },
+        href: 'https://doi.org/10.3126/injet-indev.v2i2.95706',
+      },
       links: [
+        { label: 'Journal article', href: 'https://doi.org/10.3126/injet-indev.v2i2.95706' },
         {
-          label: 'Manuscript',
-          href: 'https://scholar.google.com/citations?view_op=view_citation&hl=en&user=k3_mHJUAAAAJ&citation_for_view=k3_mHJUAAAAJ:u-x6o8ySG0sC',
-          iconClass: 'fas fa-file-pdf',
-        },
-        {
-          label: 'GitHub',
-          href: 'https://github.com/sunidhisharma03/EthicsAIReasoning/tree/main',
-          iconClass: 'fab fa-github',
+          label: 'LEC certificate',
+          href: 'https://drive.google.com/file/d/1UiP0nTMavLSghqCXFoLWrUUs_bGGbXAy/view?usp=sharing',
         },
       ],
+      bibtex: `@article{adhikari2026physics,
+  title   = {Physics-Informed Data Augmentation for Sediment Concentration Prediction in Data-Scarce Himalayan Rivers},
+  author  = {Adhikari, U. and Kafle, M. R. and Adhikari, Sushan},
+  journal = {International Journal on Engineering Technology and Infrastructure Development (InJET-InDev)},
+  volume  = {2},
+  number  = {2},
+  pages   = {113--123},
+  year    = {2026},
+  doi     = {10.3126/injet-indev.v2i2.95706}
+}`,
     },
     {
-      iconClass: 'fas fa-camera-retro',
-      title: 'Detecting Image Forgeries and Deepfakes: A Comparative Study of CNN and Transformer Models',
+      group: 'peer-reviewed',
+      title: 'Enhancing Ethical Reasoning in Tiny Language Models via Fine-Tuning and Multi-Agent Consensus',
+      authors: ['Sushan Adhikari', 'S. Sharma', 'D. Lamichhane', 'S. Sigdel'],
+      authorNote: 'First author',
+      venue: 'National Conference on Computer Innovations (NCCI)',
+      date: '2025',
+      descriptionLines: [
+        'Built a synthetic dataset of 1,000 ethical dilemmas, fine-tuned three TinyLlama-1.1B models (utilitarian, deontological, virtue ethics) with LoRA, combined them with confidence-weighted consensus, and ran a human evaluation with 55 participants.',
+      ],
+      tags: ['Tiny language models', 'LoRA', 'Multi-agent systems'],
+      figure: {
+        src: '/img/research/ethics-agents',
+        widths: [480, 960],
+        width: 960,
+        height: 593,
+        alt: 'Flow diagram: an ethical dilemma goes to a deontology agent, a virtue ethics agent and a utilitarian agent, and their responses feed a confidence-weighted vote.',
+        caption: 'Three ethical viewpoints, one weighted decision.',
+        href: 'https://ncci.ku.edu.np/uploads/archive/1770520274687-Enhancing_Ethical_Reasoning_in_Tiny_Language_Models_via_Fine_Tuning_and_Multi_Agent_Consensus-Sushan-Adhikari.pdf',
+      },
+      links: [
+        { label: 'Paper', href: 'https://ncci.ku.edu.np/uploads/archive/1770520274687-Enhancing_Ethical_Reasoning_in_Tiny_Language_Models_via_Fine_Tuning_and_Multi_Agent_Consensus-Sushan-Adhikari.pdf' },
+        { label: 'Code', href: 'https://github.com/sunidhisharma03/EthicsAIReasoning' },
+        {
+          label: 'NCCI certificate',
+          href: 'https://drive.google.com/file/d/15rueRfzrtcLR-kugzBNPw_zBPYjVqSMd/view?usp=sharing',
+        },
+      ],
+      bibtex: `@inproceedings{adhikari2025ethical,
+  title     = {Enhancing Ethical Reasoning in Tiny Language Models via Fine-Tuning and Multi-Agent Consensus},
+  author    = {Adhikari, Sushan and Sharma, S. and Lamichhane, D. and Sigdel, S.},
+  booktitle = {National Conference on Computer Innovations (NCCI)},
+  year      = {2025}
+}`,
+    },
+    {
+      group: 'peer-reviewed',
+      title:
+        'Detecting Image Forgeries and Deepfakes: A Comparative Study of CNN and Transformer Models with a Custom-Curated Dataset',
       authors: ['P. Kafle', 'Sushan Adhikari', 'A. M. Shakya', 'N. Ghimire', 'G. Sharma'],
       authorNote: 'Corresponding author',
-      venue: 'KUSET Vol. 18 No. 2',
-      date: 'Dec 2024',
-      status: 'Published',
-      statusClass: '',
+      venue: 'National Conference on Computer Innovations (NCCI)',
+      date: '2025',
       descriptionLines: [
-        'Benchmarked CNN and transformer detectors on 140,000+ images spanning classical manipulation and GAN-generated forgeries; InceptionV3 outperformed ViT-Base by 5.51% accuracy.',
+        'Compared InceptionV3 and ViT-Base on more than 140,000 images covering real photos, classical manipulation and GAN-generated faces. InceptionV3 reached 94.0% test accuracy, against 88.49% for ViT-Base.',
       ],
-      tags: ['Computer Vision', 'Deepfake Detection', 'Benchmarking'],
-      links: [
-        {
-          label: 'Manuscript',
-          href: 'https://scholar.google.com/citations?view_op=view_citation&hl=en&user=k3_mHJUAAAAJ&citation_for_view=k3_mHJUAAAAJ:u5HHmVD_uO8C',
-          iconClass: 'fas fa-file-pdf',
-        },
-        {
-          label: 'Scholar Profile',
-          href: 'https://scholar.google.com/citations?user=k3_mHJUAAAAJ',
-          iconClass: 'fas fa-graduation-cap',
-        },
-      ],
+      tags: ['Computer vision', 'Deepfake detection', 'Benchmarking'],
+      figure: {
+        src: '/img/research/deepfake-confusion',
+        widths: [480, 960],
+        width: 960,
+        height: 678,
+        alt: 'Confusion matrix for InceptionV3: 11,492 real images classed as real, 529 real as fake, 951 fake as real, and 11,204 fake as fake.',
+        caption: 'InceptionV3 on the test images.',
+        href: 'https://ncci.ku.edu.np/uploads/archive/1770520805596-Detecting_Image_Forgeries_and_Deepfakes__A_Comparative_Study_of_CNN_and_Transformer_Models_with_a_Custom_Curated_Dataset-Sushan-Adhikari.pdf',
+      },
+      links: [{ label: 'Paper', href: 'https://ncci.ku.edu.np/uploads/archive/1770520805596-Detecting_Image_Forgeries_and_Deepfakes__A_Comparative_Study_of_CNN_and_Transformer_Models_with_a_Custom_Curated_Dataset-Sushan-Adhikari.pdf' }],
+      bibtex: `@inproceedings{kafle2025detecting,
+  title     = {Detecting Image Forgeries and Deepfakes: A Comparative Study of CNN and Transformer Models with a Custom-Curated Dataset},
+  author    = {Kafle, P. and Adhikari, Sushan and Shakya, A. M. and Ghimire, N. and Sharma, G.},
+  booktitle = {National Conference on Computer Innovations (NCCI)},
+  year      = {2025}
+}`,
     },
     {
-      iconClass: 'fas fa-water',
-      title: 'Physics-Informed Data Augmentation for Sediment Concentration Prediction in Himalayan Rivers',
-      authors: ['U. Adhikari', 'M. R. Kafle', 'Sushan Adhikari'],
-      venue: 'InJET-InDev Vol. 2 No. 2',
-      date: 'Feb 2026',
-      status: 'Published',
-      statusClass: '',
-      descriptionLines: [
-        'Benchmarked 10 data-augmentation strategies on 51 years of Himalayan river records; a physics-informed ensemble cut RMSE by 24.3% over the best classical baseline.',
-      ],
-      tags: ['Physics-Informed ML', 'Hydrology', 'Data Augmentation'],
-      links: [
-        {
-          label: 'Manuscript',
-          href: 'https://scholar.google.com/citations?view_op=view_citation&hl=en&user=k3_mHJUAAAAJ&citation_for_view=k3_mHJUAAAAJ:d1gkVwhDpl0C',
-          iconClass: 'fas fa-file-pdf',
-        },
-        {
-          label: 'LEC Certificate',
-          href: 'https://drive.google.com/file/d/1UiP0nTMavLSghqCXFoLWrUUs_bGGbXAy/view?usp=sharing',
-          iconClass: 'fas fa-certificate',
-        },
-      ],
-    },
-    {
-      iconClass: 'fas fa-laptop-code',
-      title: 'AlgoRAG: Retrieval-Augmented Generation for Theoretical Computer Science Education',
+      // Hold: keep to this summary, with no GitHub link, figure or version 2
+      // details, until Sushan confirms that grading has finished.
+      group: 'preprint',
+      title:
+        'AlgoRAG: Retrieval-Augmented Generation for Theoretical Computer Science Education - A Comprehensive Evaluation Framework for Algorithm Analysis and Complexity Theory',
       authors: ['Sushan Adhikari'],
       venue: 'arXiv:2609.14572',
       date: 'Sep 2026',
-      status: 'Preprint',
-      statusClass: 'in-progress',
+      note: 'Version 2 on arXiv from 29 Dec 2026',
       descriptionLines: [
-        'Built a five-stage RAG pipeline over 1,200+ theoretical CS artifacts; found BLEU inadequate for logically-equivalent proofs and proposed a 6-criterion pedagogical quality metric instead.',
+        "A retrieval and evaluation pipeline for theoretical computer science questions. Version 2, a controlled study of whether retrieval improves a model's answers, replaces the evaluation in version 1.",
       ],
-      tags: ['RAG', 'CS Education', 'Complexity Theory'],
-      links: [
-        {
-          label: 'arXiv',
-          href: 'https://arxiv.org/abs/2609.14572',
-          iconClass: 'fas fa-file-pdf',
-        },
-        {
-          label: 'GitHub',
-          href: 'https://github.com/Sushan-Adhikari/AlgoRAG',
-          iconClass: 'fab fa-github',
-        },
-      ],
+      tags: ['Retrieval-augmented generation', 'Evaluation', 'CS education'],
+      links: [{ label: 'arXiv', href: 'https://arxiv.org/abs/2609.14572' }],
     },
     {
-      iconClass: 'fas fa-chart-line',
+      group: 'preprint',
       title: 'How Much Data Is Enough? Validation Gaps in Manim-Based Mathematical Animation Code Generation',
       authors: ['Sushan Adhikari'],
-      venue: 'Preprint',
-      date: 'Sep 2026',
-      status: 'Preprint',
-      statusClass: 'in-progress',
+      venue: 'Independent preprint',
+      date: '2026',
       descriptionLines: [
-        'Built ManimCalc-1493, the largest execution-validated Manim dataset (1,493 scripts across 20 categories), and quantified the data scale needed to close the zero-shot-to-fine-tuned execution gap.',
+        'Built a set of calculus animation scripts checked by actually running them, and studied why lower training loss and valid syntax do not guarantee code that runs. The linked manuscript, under its earlier title "Dataset Requirements and Validation Gaps in Automated Mathematical Animation Generation", uses 537 scripts; the dataset has since grown to 1,493 scripts in 20 categories.',
       ],
-      tags: ['Code Generation', 'LLM Evaluation', 'Dataset Scaling'],
+      tags: ['Code generation', 'LLM evaluation', 'Datasets'],
+      figure: {
+        src: '/img/research/manim-derivative',
+        widths: [480, 960],
+        width: 960,
+        height: 540,
+        fit: 'dark',
+        alt: 'Animation frame plotting a bell-shaped function with its tangent line at x = 2, beside the worked steps of its derivative.',
+        caption: 'Rendered from a script in the dataset.',
+        href: 'https://drive.google.com/file/d/1erNUVMQRdWirFeMsn4BSBz1HChWC7hR0/view?usp=sharing',
+      },
       links: [
-        {
-          label: 'Preprint',
-          href: 'https://drive.google.com/file/d/1erNUVMQRdWirFeMsn4BSBz1HChWC7hR0/view?usp=sharing',
-          iconClass: 'fas fa-file-pdf',
-        },
-        {
-          label: 'GitHub',
-          href: 'https://github.com/Sushan-Adhikari/Manim_Visualize',
-          iconClass: 'fab fa-github',
-        },
+        { label: 'Preprint', href: 'https://drive.google.com/file/d/1erNUVMQRdWirFeMsn4BSBz1HChWC7hR0/view?usp=sharing' },
+        { label: 'Code', href: 'https://github.com/Sushan-Adhikari/Manim_Visualize' },
       ],
     },
     {
-      iconClass: 'fas fa-microscope',
-      title: 'Explainability Methods for Hybrid CNN-Transformer Document Layout Analysis',
+      group: 'preprint',
+      title: 'A Comparative Study of Explainability Methods for Hybrid CNN-Transformer Document Layout Analysis',
       authors: ['Sushan Adhikari'],
-      venue: 'Preprint',
+      venue: 'Ongoing manuscript',
       date: '2026',
-      status: 'Preprint',
-      statusClass: 'in-progress',
       descriptionLines: [
-        'Compared Grad-CAM, Attention Rollout, and LIME on a hybrid CNN-Transformer document layout model, introducing four new interpretability metrics to quantify boundary alignment and structural consistency.',
+        'Trained a ResNet-50 and deformable-Transformer hybrid on 20,000 PubLayNet samples and compared Grad-CAM, attention rollout and LIME on 50 documents.',
       ],
       tags: ['Explainable AI', 'Document AI', 'Interpretability'],
+      figure: {
+        src: '/img/research/xai-lime',
+        widths: [480, 960],
+        width: 960,
+        height: 331,
+        alt: 'Three views of one document page: the original, the page split into 72 segments, and the segments LIME marks as evidence for text.',
+        caption: 'What the model used on one document page, according to LIME.',
+        href: 'https://drive.google.com/file/d/1Y5WzoYZoxCWUdjOAoz13yVAoHMdkBSP0/view?usp=sharing',
+      },
       links: [
-        {
-          label: 'Preprint',
-          href: 'https://drive.google.com/file/d/1Y5WzoYZoxCWUdjOAoz13yVAoHMdkBSP0/view?usp=sharing',
-          iconClass: 'fas fa-file-pdf',
-        },
-        {
-          label: 'GitHub',
-          href: 'https://github.com/Sushan-Adhikari/XAI_DLA',
-          iconClass: 'fab fa-github',
-        },
+        { label: 'Draft', href: 'https://drive.google.com/file/d/1Y5WzoYZoxCWUdjOAoz13yVAoHMdkBSP0/view?usp=sharing' },
+        { label: 'Code', href: 'https://github.com/Sushan-Adhikari/XAI_DLA' },
       ],
     },
   ],
 }
 
 export const startupData = {
-  title: 'Startups',
+  title: 'Startup',
   items: [
     {
-      iconClass: 'fas fa-user-nurse',
       name: 'Nurvexa',
-      tagline: 'RAG-powered nursing exam preparation platform',
-      status: 'Growing',
-      statusClass: 'active',
+      tagline: 'AI medical-education platform',
+      role: 'Co-founder and Technical Lead',
       description:
-        'Co-founded Nurvexa to help nursing students prepare for licensing exams with adaptive question generation and personalized study plans.',
+        'Started with nursing licensing-exam preparation in Nepal. Students get adaptive quizzes, practice exams, scenario questions, explanations grounded in sources, and an interactive anatomy atlas.',
+      details: [
+        'Hybrid retrieval with pgvector HNSW and PostgreSQL full-text search, ONNX cross-encoder reranking, three-layer caching and per-user isolation.',
+        'A 12-tool LLM router with 99.5% routing accuracy (209 of 210 evaluation cases), fallback across providers and prompt-injection defenses.',
+      ],
       metrics: [
-        { value: 'RAG', label: 'Core Engine' },
-        { value: 'PCL', label: 'Exam Focus' },
+        { value: '1,800+', label: 'Registered signups' },
+        { value: '18,500+', label: 'Practice questions' },
         { value: '2025', label: 'Founded' },
       ],
-      tech: ['NLP', 'RAG', 'Data-Driven Learning'],
       link: 'https://nurvexalabs.com',
-    },
-    {
-      iconClass: 'fas fa-graduation-cap',
-      name: 'PrepGraduate',
-      tagline: 'AI-powered GRE preparation and score analytics',
-      status: 'In Development',
-      statusClass: 'concept',
-      description:
-        'Co-founded PrepGraduate to deliver adaptive GRE practice, full-length mock testing, and actionable score insights.',
-      metrics: [
-        { value: 'GRE', label: 'Target Exam' },
-        { value: 'AI', label: 'Adaptive Practice' },
-        { value: '2026', label: 'Founded' },
-      ],
-      tech: ['LLMs', 'Assessment Analytics', 'EdTech'],
-      link: 'https://prepgraduate.com',
     },
   ],
 }
 
+// `type` separates jobs from degrees, both on the page and in the CV assistant.
 export const experienceData = {
-  title: 'Experience and Education',
+  title: 'Experience',
   timeline: [
     {
-      iconClass: 'fas fa-user-nurse',
-      date: 'Jul 2025 - Present',
-      role: 'Co-founder',
-      org: 'Nurvexa',
+      type: 'work',
+      date: 'Dec 2026 - Present',
+      role: 'Teaching Assistant',
+      org: 'Department of Computer Science and Engineering, Kathmandu University',
       summary:
-        "Co-founded an AI medical exam-prep platform for Nepal's healthcare ecosystem: multi-stage RAG pipeline with SSE token streaming, 2,200+ OCR-extracted quiz questions, Gemini Vision, hybrid search, and cross-encoder rerankers.",
-      orgLink: 'https://nurvexalabs.com',
-      links: [
-        {
-          label: 'Website',
-          href: 'https://nurvexalabs.com',
-          iconClass: 'fas fa-external-link-alt',
-        },
-      ],
+        'Assist with undergraduate programming courses in C, C++ and Python: lab work, debugging help, assignments, grading and supporting course instructors.',
     },
     {
-      iconClass: 'fas fa-cogs',
+      type: 'work',
+      date: 'Jul 2025 - Present',
+      role: 'Co-founder and Technical Lead',
+      org: 'Nurvexa Labs',
+      orgLink: 'https://nurvexalabs.com',
+      summary:
+        'AI medical-education platform that started with nursing licensing-exam preparation in Nepal, with more than 1,800 registered signups (December 2026). Built hybrid retrieval with cross-encoder reranking, and a 12-tool LLM router with 99.5% routing accuracy (209 of 210 evaluation cases).',
+    },
+    {
+      type: 'work',
+      date: 'Jun 2026 - Oct 2026',
+      role: 'Founding Engineer and System Architect',
+      org: 'Ednep Abhiyan',
+      orgLink: 'https://ednepabhiyan.com',
+      summary:
+        'Designed and built an education platform with Django REST, PostgreSQL, Redis and Next.js, with separate student, teacher, staff and administrator workflows for 450+ users. Built secure video delivery, payment integrations, database integrity controls, automated processing and performance tests.',
+    },
+    {
+      type: 'work',
+      date: 'Jun 2026 - Aug 2026',
+      role: 'Consultant and Web Developer',
+      org: 'The Everest Holiday',
+      summary: "Consulted on and developed the company's website.",
+    },
+    {
+      type: 'work',
       date: 'Jan 2026 - Apr 2026',
       role: 'Junior MLOps Developer',
       org: 'KyraWorks',
       summary:
-        'Promoted from Computer Vision Intern; set up monorepo and CODEOWNERS governance across 10+ team members, SAST/DAST scanning (DefectDojo, CodeRabbit), and 3+ AWS EC2 instances via Terraform.',
+        'Moved up from Computer Vision Intern. Combined distributed services into one governed monorepo for a team of 10+, added security scanning to CI/CD, and set up container and cloud infrastructure with Docker and Terraform, including 3+ AWS EC2 instances.',
       links: [
         {
-          label: 'Experience Certificate',
+          label: 'Certificate',
           href: 'https://drive.google.com/file/d/1A-pLjKd0AHTz5Sgy_PZrN3HgzKiDbndo/view?usp=sharing',
-          iconClass: 'fas fa-certificate',
         },
       ],
     },
     {
-      iconClass: 'fas fa-video',
+      type: 'work',
       date: 'Oct 2025 - Jan 2026',
       role: 'Computer Vision Intern',
       org: 'KyraWorks',
       summary:
-        'Built real-time inference pipelines with NVIDIA DeepStream and Triton; deployed YOLOv8 across 10+ simultaneous camera streams at ~60 fps aggregate throughput.',
+        'Built low-latency, multi-camera video inference pipelines with NVIDIA DeepStream and Triton Inference Server, and diagnosed a production media-processing bottleneck.',
       links: [
         {
-          label: 'Internship Certificate',
+          label: 'Certificate',
           href: 'https://drive.google.com/file/d/1YqyI-eCXOgj6hBRbKYM6eQg9qQIcY4b2/view?usp=sharing',
-          iconClass: 'fas fa-certificate',
         },
       ],
     },
     {
-      iconClass: 'fas fa-code',
+      type: 'work',
       date: 'Jun 2025 - Oct 2025',
       role: 'Full-Stack Development Intern',
       org: 'National Pension Management System, Nepal',
       summary:
-        'Designed the UI/UX and 50+ database schemas (Spring Boot, PostgreSQL) and integrated liveness detection via Amazon Rekognition for a national platform serving 300k+ users.',
+        'Contributed liveness detection and backend services to a public-sector platform, using Amazon Rekognition, Spring Boot and PostgreSQL. Designed the UI/UX and 50+ database schemas.',
       links: [
         {
-          label: 'Internship Certificate',
+          label: 'Certificate',
           href: 'https://drive.google.com/file/d/1RWUujbH-p6eKUHhzRxmBQR73cBjpywHx/view?usp=sharing',
-          iconClass: 'fas fa-certificate',
         },
-        {
-          label: 'Official System',
-          href: 'https://ipmsv2.fcgo.gov.np/#/login',
-          iconClass: 'fas fa-external-link-alt',
-        },
+        { label: 'Official system', href: 'https://ipmsv2.fcgo.gov.np/#/login' },
       ],
     },
     {
-      iconClass: 'fas fa-briefcase',
-      date: 'Jan 2025 - Present',
-      role: 'AI Data Volunteer',
-      org: 'Mercuri.world',
+      type: 'work',
+      date: 'Jan 2024 - Jan 2025',
+      role: 'Health Informatics Community Coordinator',
+      org: 'Kathmandu University Computer Club',
       summary:
-        'Sole Nepali member among 150+ global volunteers; designed job taxonomy and pipeline planning for a mental-health employment platform.',
-      orgLink: 'https://mercuri.world/our-team',
-      links: [
-        {
-          label: 'Team Page',
-          href: 'https://mercuri.world/our-team',
-          iconClass: 'fas fa-external-link-alt',
-        },
-      ],
+        'Supported localization of the Bahmni and DHIS2 health information platforms, and worked on requirements for insurance-fraud detection in Nepal.',
     },
     {
-      iconClass: 'fas fa-university',
-      date: 'Jan 2022 - Feb 2026',
-      role: 'B.Eng. Computer Engineering',
+      type: 'education',
+      date: 'Dec 2021 - May 2026',
+      role: 'B.E. in Computer Engineering',
       org: 'Kathmandu University, School of Engineering',
       summary:
-        'CGPA 3.90/4.0. Coursework in Computer Vision, Databases, Computer Architecture, and Statistics, alongside first-author AI/ML research.',
-      links: [
-        {
-          label: 'KU Transcript',
-          href: 'https://drive.google.com/file/d/1V_rIg0sF7fv4v6pXA_tp21jMiBBTQjw_/view?usp=sharing',
-          iconClass: 'fas fa-file-lines',
-        },
-      ],
+        'CGPA 3.90/4.00, First Division with Distinction. Degree awarded July 2026. Coursework included Data Structures and Algorithms, Algorithms and Complexity, Operating Systems, Computer Vision, and Probability and Statistics.',
     },
     {
-      iconClass: 'fas fa-graduation-cap',
+      type: 'education',
       date: 'Jan 2025 - May 2025',
-      role: 'Exchange Semester, B.Tech CSE',
-      org: 'IIT Palakkad',
+      role: 'Exchange Semester, Computer Science and Engineering',
+      org: 'Indian Institute of Technology (IIT) Palakkad',
       summary:
-        'Completed coursework in Introduction to AI, Linear Algebra, Compiler Design, and Graph Theory and Combinatorics.',
-      links: [
-        {
-          label: 'IIT Transcript',
-          href: 'https://drive.google.com/file/d/17qqqIROdwR9SdncBAyxqBc1G1QdUAusK/view?usp=sharing',
-          iconClass: 'fas fa-file-lines',
-        },
-      ],
+        'One of five Kathmandu University students selected, with the semester tuition fee waived. Coursework in Introduction to AI, Linear Algebra, Compiler Design, and Graph Theory and Combinatorics.',
     },
   ],
 }
@@ -704,93 +636,49 @@ export const certificationData = {
 }
 
 export const achievementData = {
-  title: 'Awards and Achievements',
+  title: 'Awards',
   items: [
     {
-      iconClass: 'fas fa-trophy',
+      date: '2025',
+      title: 'IIT Palakkad exchange selection',
+      event: 'Kathmandu University',
+      description: 'One of five Kathmandu University students selected, with the tuition fee waived.',
+    },
+    {
+      date: '2024',
       title: 'Hult Prize OnCampus Winner',
       event: 'Kathmandu University',
-      description:
-        'Led a computer-vision pipeline for fish-disease classification (Dr.Fish) and represented Nepal at the Hult Prize Regional Summit in Bangkok.',
+      description: 'Won with Dr. Fish and represented Kathmandu University at the regional summit in Bangkok.',
     },
     {
-      iconClass: 'fas fa-rocket',
-      title: 'NASA Space Apps People’s Choice Winner',
-      event: '2024',
-      description:
-        'Recognized for Cosmira, an interactive educational web app built for science outreach and engagement.',
+      date: '2024',
+      title: "People's Choice Award",
+      event: 'NASA Space Apps Challenge Nepal',
+      description: 'For Cosmira, an interactive space-education web app.',
       links: [
         {
-          label: 'Winner Certificate',
+          label: 'Certificate',
           href: 'https://drive.google.com/file/d/1_26SMajCbQyXCyQlm-jzeug-TPOgCOm2/view?usp=sharing',
-          iconClass: 'fas fa-certificate',
         },
       ],
     },
+    { date: '2024', title: 'Best Presentation Award', event: 'AI MEET 2' },
+    { date: '2024', title: 'Finalist, Rising Star Innovation Category', event: 'ICT Awards' },
     {
-      iconClass: 'fas fa-medal',
-      title: 'ICT Awards 2024 Finalist',
-      event: 'Rising Star Innovation Category',
-      description:
-        'Selected as finalist for impactful technical innovation and applied AI product execution.',
-    },
-    {
-      iconClass: 'fas fa-heart',
-      title: 'AI Crusade 2023 Winner',
-      event: 'Health Track',
-      description:
-        'Won health track with MastiskaTrack, an AI-assisted mental health assessment solution.',
+      date: '2023',
+      title: 'Health Track Winner',
+      event: 'AI Crusade',
+      description: 'For MastiskaTrack, an AI-assisted mental health assessment tool.',
       links: [
         {
-          label: 'Winner Certificate',
+          label: 'Certificate',
           href: 'https://drive.google.com/file/d/1utprQIxIAIC94tSGqgdPxq79s6vPzw8U/view?usp=sharing',
-          iconClass: 'fas fa-certificate',
         },
       ],
     },
-    {
-      iconClass: 'fas fa-file-signature',
-      title: 'Conference and Acceptance Records',
-      event: 'USC, NCCI, ICAIL, LEC',
-      description:
-        'Attendance certificates and acceptance proof for ongoing and published research contributions.',
-      links: [
-        {
-          label: 'USC (AlgoRAG)',
-          href: 'https://drive.google.com/file/d/1NvV3pJRLlzTDMLIi3J9V_wRCC8tgtZ3I/view?usp=sharing',
-          iconClass: 'fas fa-file-lines',
-        },
-        {
-          label: 'NCCI (Ethical)',
-          href: 'https://drive.google.com/file/d/15rueRfzrtcLR-kugzBNPw_zBPYjVqSMd/view?usp=sharing',
-          iconClass: 'fas fa-file-lines',
-        },
-        {
-          label: 'ICAIL Acceptance',
-          href: 'https://drive.google.com/file/d/1DfY9lvDPHF1mADP0wmQ4X4L4BdBLcqU6/view?usp=sharing',
-          iconClass: 'fas fa-file-lines',
-        },
-        {
-          label: 'LEC (Sediment)',
-          href: 'https://drive.google.com/file/d/1UiP0nTMavLSghqCXFoLWrUUs_bGGbXAy/view?usp=sharing',
-          iconClass: 'fas fa-file-lines',
-        },
-      ],
-    },
-    {
-      iconClass: 'fas fa-graduation-cap',
-      title: 'Mahatma Gandhi Scholarship',
-      event: 'Embassy of India, Nepal',
-      description:
-        'Awarded for academic excellence and strong merit performance during earlier studies.',
-    },
-    {
-      iconClass: 'fas fa-calculator',
-      title: 'KU Integration Bee Semi-Finalist',
-      event: 'Mathematics Competition',
-      description:
-        'Reached semi-finals in Nepal’s early integration-bee competitions, demonstrating strong mathematical fluency.',
-    },
+    { date: '2022', title: 'First-Semester Merit Scholarship', event: 'Kathmandu University' },
+    { date: '2019 - 2021', title: 'Mahatma Gandhi Scholarship', event: 'Embassy of India, Nepal' },
+    { title: 'Integration Bee Semi-finalist', event: 'Kathmandu University' },
   ],
   featured: [
     { name: 'NASA Space Apps', image: '/img/nasa.jpeg' },
@@ -801,8 +689,44 @@ export const achievementData = {
   ],
 }
 
+export const leadershipData = {
+  title: 'Leadership and service',
+  items: [
+    {
+      date: '2026',
+      title: 'AI and Computational Simulation Team',
+      event: 'National Green Hydrogen Think Tank',
+    },
+    {
+      date: '2025 - Present',
+      title: 'AI Data Volunteer',
+      event: 'Mercuri.world',
+      description:
+        'Contributed to job taxonomy and ML-pipeline planning for a mental-health-related employment platform. The only Nepali member among 150+ volunteers.',
+      links: [{ label: 'Team page', href: 'https://mercuri.world/our-team' }],
+    },
+    {
+      date: '2024',
+      title: 'Internal Relations and Operations Lead',
+      event: 'KU HackFest',
+      description: 'Handled communication and logistics for an event with more than 150 team applications.',
+    },
+    {
+      date: '2022 - 2025',
+      title: 'Leo Club (2023 - 2025) and Rotaract Club (2022)',
+      event: 'Kathmandu University',
+      description: 'Donation drives, health seminars and programs for orphaned and underprivileged children.',
+    },
+    {
+      date: '2017 - Present',
+      title: "Shiva Parbati Children's Club",
+      description: 'Cleanliness campaigns, blood donation, awareness sessions and festival programs in my hometown.',
+    },
+  ],
+}
+
 export const testimonialData = {
-  title: 'Mentor Testimonials',
+  title: 'From my mentors',
   items: [
     {
       quote:
@@ -835,6 +759,8 @@ export const testimonialData = {
   ],
 }
 
+// The Blog section, its menu links and its CV-assistant entries stay hidden until at
+// least one post's `href` points at a real article instead of the Medium profile.
 export const blogData = {
   title: 'Blog',
   items: [
@@ -884,13 +810,13 @@ export const contactData = {
     {
       iconClass: 'fas fa-envelope',
       label: 'Email',
-      value: 'sushan.adhikari2060@gmail.com',
+      value: 'adhikarisushan481@gmail.com',
     },
     { iconClass: 'fas fa-phone', label: 'Phone', value: '+977 9810538507' },
     {
       iconClass: 'fas fa-language',
       label: 'Languages',
-      value: 'English, Nepali, Hindi',
+      value: 'Nepali (native), English (IELTS Academic 8.0), Hindi',
     },
   ],
   social: [
@@ -914,3 +840,20 @@ export const contactData = {
     },
   ],
 }
+
+const MEDIUM_PROFILE = 'https://medium.com/@sushan.adhikari2060'
+
+export const publishedPosts = blogData.items.filter((post) => {
+  const href = (post.href || '').replace(/\/+$/, '')
+  return href.startsWith('http') && href !== MEDIUM_PROFILE
+})
+
+// Sections that are not in the main menu but are listed in the phone menu and footer.
+export const secondaryLinks = [
+  { id: 'startups', label: 'Startup' },
+  { id: 'achievements', label: 'Awards' },
+  { id: 'leadership', label: 'Leadership' },
+  { id: 'certifications', label: 'Skills' },
+  { id: 'testimonials', label: 'Testimonials' },
+  ...(publishedPosts.length ? [{ id: 'blogs', label: 'Blog' }] : []),
+]

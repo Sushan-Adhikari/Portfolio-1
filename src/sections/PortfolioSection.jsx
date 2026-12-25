@@ -1,59 +1,50 @@
-import Reveal from '../components/Reveal'
+import LinkRow from '../components/LinkRow'
+import Section from '../components/Section'
 import { track } from '../lib/analytics'
+
+function ProjectText({ project }) {
+  return (
+    <div className="project-text">
+      <h3 className="project-title">{project.title}</h3>
+      {project.date ? <p className="project-date">{project.date}</p> : null}
+      <p className="project-description">{project.description}</p>
+      <p className="project-tech">{project.tech.join(', ')}</p>
+      <LinkRow
+        links={project.links}
+        context={project.title}
+        onLinkClick={() => track('project-click', { title: `Project: ${project.title}` })}
+      />
+    </div>
+  )
+}
 
 export default function PortfolioSection({ data }) {
   return (
-    <section className="section portfolio-section" id="portfolio">
-      <div className="container">
-        <Reveal className="section-header">
-          <h2 className="section-title">
-            Featured <span className="gradient-text">Projects</span>
-          </h2>
-        </Reveal>
-
-        <div className="portfolio-grid">
-          {data.items.map((project, index) => (
-            <Reveal className="h-full" key={project.title} style={{ transitionDelay: `${Math.min(index * 80, 320)}ms` }}>
-              <div className="portfolio-card tilt-card" data-tilt-strength="7" data-aos-delay={index * 80}>
-                <div className="card-image">
-                  <img src={project.image} alt={project.alt || project.title} loading="lazy" decoding="async" />
-                  <div className="card-overlay">
-                    <div className="overlay-content">
-                      <h3>{project.title}</h3>
-                      <p>{project.description}</p>
-                      <div className="tech-stack">
-                        {project.tech.map((tech) => (
-                          <span className="tech-tag" key={tech}>
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="card-content">
-                  <div className="card-icons">
-                    {project.links.map((link) => (
-                      <a
-                        key={`${project.title}-${link.label}`}
-                        href={link.href}
-                        className="card-icon"
-                        title={link.label}
-                        target={link.external ? '_blank' : undefined}
-                        rel={link.external ? 'noopener noreferrer' : undefined}
-                        onClick={() => track('project-click', { title: `Project: ${project.title}` })}
-                      >
-                        <i className={link.iconClass}></i>
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
+    <Section id="portfolio" title={data.title}>
+      <ul className="projects">
+        {data.items.map((project) => (
+          <li className="project" key={project.title}>
+            <div className={`project-image${project.image.fit ? ` is-${project.image.fit}` : ''}`}>
+              <img
+                src={project.image.src}
+                width={project.image.width}
+                height={project.image.height}
+                alt={project.alt}
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <ProjectText project={project} />
+          </li>
+        ))}
+      </ul>
+      <ul className="projects projects-more">
+        {data.more.map((project) => (
+          <li className="project" key={project.title}>
+            <ProjectText project={project} />
+          </li>
+        ))}
+      </ul>
+    </Section>
   )
 }

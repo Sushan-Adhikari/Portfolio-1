@@ -21,7 +21,7 @@ describe('buildKnowledgeBase', () => {
 describe('buildStrictAnswer', () => {
   it('returns the email for an email-only request', () => {
     const { answer } = buildStrictAnswer('Only email please.', kb)
-    assert.match(answer, /sushan\.adhikari2060@gmail\.com/)
+    assert.match(answer, /adhikarisushan481@gmail\.com/)
   })
 
   it('greets without inventing sources', () => {
@@ -52,6 +52,23 @@ describe('buildStrictAnswer', () => {
     const res = buildStrictAnswer("What are Sushan's research publications?", kb)
     assert.match(res.answer, /Based on Sushan's CV and portfolio/)
     assert.ok(res.citations.some((c) => /Research/.test(c)), 'expected a research citation')
+  })
+
+  it('lists the current teaching role as experience, not education', () => {
+    const { answer } = buildStrictAnswer("What is Sushan's latest experience?", kb)
+    assert.match(answer, /Teaching Assistant/)
+    assert.ok(kb.some((doc) => doc.category === 'experience' && /Teaching Assistant/.test(doc.title)))
+  })
+
+  it('keeps AlgoRAG to its one approved entry', () => {
+    const docs = kb.filter((doc) => /algorag/i.test(doc.searchText))
+    assert.equal(docs.length, 1)
+    assert.equal(docs[0].category, 'research')
+    assert.doesNotMatch(docs[0].summary, /1,200|179|BLEU|knowledge graph|100%/i)
+  })
+
+  it('does not surface unpublished blog posts', () => {
+    assert.ok(kb.every((doc) => doc.category !== 'blog'))
   })
 
   it('stays in scope for an empty question', () => {

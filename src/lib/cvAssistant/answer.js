@@ -23,7 +23,7 @@ const STARTUP_FOUNDED_QUERY_REGEX =
 
 export const QUICK_QUESTIONS = [
   'Tell me about Sushan.',
-  'Which companies has Sushan co-founded?',
+  'Which company did Sushan co-found?',
   'What are Sushan\'s research publications?',
   'What is Sushan\'s latest experience?',
   'Only email please.',
@@ -34,13 +34,14 @@ export const QUICK_QUESTIONS = [
 const INTENT_ALIASES = {
   profile: ['about sushan', 'who is sushan', 'introduce sushan', 'profile', 'summary'],
   research: ['research', 'publication', 'publications', 'paper', 'papers', 'scholar', 'journal', 'conference'],
-  experience: ['experience', 'intern', 'internship', 'work', 'role', 'kyraworks', 'mlops', 'latest experience'],
+  experience: ['experience', 'teaching', 'intern', 'internship', 'work', 'role', 'kyraworks', 'mlops', 'latest experience'],
   education: ['education', 'degree', 'cgpa', 'iit', 'kathmandu university', 'semester'],
   skills: ['skill', 'skills', 'tech stack', 'technology', 'tools', 'framework'],
   projects: ['project', 'projects', 'portfolio', 'build', 'built'],
-  startups: ['startup', 'startups', 'founder', 'cofound', 'company', 'companies', 'nurvexa', 'prepgraduate'],
+  startups: ['startup', 'startups', 'founder', 'cofound', 'company', 'companies', 'nurvexa'],
   certifications: ['certification', 'certifications', 'course', 'courses', 'certificate'],
   achievements: ['achievement', 'achievements', 'award', 'awards', 'winner', 'finalist'],
+  leadership: ['leadership', 'volunteer', 'volunteering', 'service', 'club', 'hackfest'],
   contact: ['contact', 'email', 'phone', 'location', 'address', 'linkedin', 'github', 'reach'],
   cv: ['cv', 'resume', 'download cv', 'view cv'],
   blog: ['blog', 'article', 'articles', 'medium'],
@@ -56,6 +57,7 @@ const INTENT_TO_CATEGORIES = {
   startups: ['startups'],
   certifications: ['certifications'],
   achievements: ['achievements'],
+  leadership: ['leadership'],
   contact: ['contact'],
   cv: ['cv'],
   blog: ['blog'],
@@ -67,6 +69,9 @@ const SECTION_ALIASES = [
   { id: 'portfolio', names: ['portfolio', 'projects', 'project'] },
   { id: 'research', names: ['research', 'publications', 'papers'] },
   { id: 'experience', names: ['experience', 'education', 'timeline'] },
+  { id: 'achievements', names: ['awards', 'achievements'] },
+  { id: 'leadership', names: ['leadership'] },
+  { id: 'certifications', names: ['skills', 'certifications'] },
   { id: 'startups', names: ['startups', 'startup'] },
   { id: 'contact', names: ['contact'] },
 ]
@@ -382,7 +387,7 @@ export function buildStrictAnswer(question, knowledgeBase) {
     const startupDocs = knowledgeBase.filter((doc) => doc.category === 'startups').slice(0, 4)
     return {
       answer: [
-        "From Sushan's CV and portfolio, these are the startups he has co-founded:",
+        "From Sushan's CV and portfolio, co-founded by Sushan:",
         ...formatDocsAsBullets(startupDocs),
       ].join('\n'),
       citations: ['Portfolio · Startups'],

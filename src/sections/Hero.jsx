@@ -79,27 +79,6 @@ export default function Hero({ data }) {
                 </picture>
                 <div className="image-overlay"></div>
               </div>
-
-              <div className="floating-elements">
-                <div className="float-item float-1">
-                  <i className="fab fa-python"></i>
-                </div>
-                <div className="float-item float-2">
-                  <i className="fas fa-brain"></i>
-                </div>
-                <div className="float-item float-3">
-                  <i className="fab fa-aws"></i>
-                </div>
-                <div className="float-item float-4">
-                  <i className="fas fa-robot"></i>
-                </div>
-                <div className="float-item float-5">
-                  <i className="fas fa-database"></i>
-                </div>
-                <div className="float-item float-6">
-                  <i className="fab fa-react"></i>
-                </div>
-              </div>
             </div>
           </div>
 

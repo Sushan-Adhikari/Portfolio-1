@@ -1,99 +1,103 @@
-import Reveal from '../components/Reveal'
+import BibTeX from '../components/BibTeX'
+import LinkRow from '../components/LinkRow'
+import Section from '../components/Section'
+
+function PaperFigure({ figure, title }) {
+  const largest = figure.widths[figure.widths.length - 1]
+
+  return (
+    <figure className="paper-figure">
+      <a
+        href={figure.href}
+        className={`paper-frame${figure.fit ? ` is-${figure.fit}` : ''}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <img
+          src={`${figure.src}-${largest}.webp`}
+          srcSet={figure.widths.map((width) => `${figure.src}-${width}.webp ${width}w`).join(', ')}
+          sizes="(max-width: 700px) calc(100vw - 48px), 280px"
+          width={figure.width}
+          height={figure.height}
+          alt={figure.alt}
+          loading="lazy"
+          decoding="async"
+        />
+        <span className="sr-only">Open the paper: {title} (opens in a new tab)</span>
+      </a>
+      <figcaption>
+        {figure.caption}
+        {figure.license ? (
+          <>
+            {' '}
+            <a href={figure.license.href} className="text-link" target="_blank" rel="noopener noreferrer">
+              {figure.license.label}
+            </a>
+          </>
+        ) : null}
+      </figcaption>
+    </figure>
+  )
+}
+
+function Paper({ paper }) {
+  return (
+    <li className={`paper${paper.figure ? '' : ' no-figure'}`}>
+      {paper.figure ? <PaperFigure figure={paper.figure} title={paper.title} /> : null}
+      <article className="paper-main">
+        <h4 className="paper-title">{paper.title}</h4>
+        <p className="paper-authors">
+          {paper.authors.map((author, index) => (
+            <span key={author}>
+              {author === 'Sushan Adhikari' ? <strong>{author}</strong> : author}
+              {index < paper.authors.length - 1 ? ', ' : ''}
+            </span>
+          ))}
+          {paper.authorNote ? <span className="paper-role"> ({paper.authorNote.toLowerCase()})</span> : null}
+        </p>
+        <p className="paper-venue">
+          <span className="paper-venue-name">{paper.venue}</span>, {paper.date}
+          {paper.note ? <span className="paper-note">{paper.note}</span> : null}
+        </p>
+        {paper.descriptionLines.map((line) => (
+          <p className="paper-summary" key={line}>
+            {line}
+          </p>
+        ))}
+        <LinkRow links={paper.links} context={paper.title}>
+          {paper.bibtex ? <BibTeX entry={paper.bibtex} title={paper.title} /> : null}
+        </LinkRow>
+      </article>
+    </li>
+  )
+}
 
 export default function ResearchSection({ data }) {
   return (
-    <section className="section research-section" id="research">
-      <div className="container">
-        <Reveal className="section-header">
-          <h2 className="section-title">
-            Research <span className="gradient-text">Publications</span>
-          </h2>
-          <p className="research-intro">{data.intro}</p>
-          <a href={data.scholarLink} className="research-profile-link" target="_blank" rel="noopener noreferrer">
-            <i className="fas fa-graduation-cap"></i>
-            <span>View All on Google Scholar</span>
+    <Section
+      id="research"
+      title={data.title}
+      intro={
+        <>
+          <p>{data.intro}</p>
+          <a href={data.scholarLink} className="text-link" target="_blank" rel="noopener noreferrer">
+            Google Scholar profile
           </a>
-        </Reveal>
-
-        <div className="research-grid">
-          {data.papers.map((paper, index) => (
-            <Reveal className="h-full" key={paper.title} style={{ transitionDelay: `${Math.min(index * 80, 360)}ms` }}>
-              <div className="research-card">
-                <div className="research-icon">
-                  <i className={paper.iconClass}></i>
-                </div>
-                <div className="research-content">
-                  {paper.status ? (
-                    <span className={`research-status${paper.statusClass ? ` ${paper.statusClass}` : ''}`}>
-                      {paper.status}
-                    </span>
-                  ) : null}
-                  <h3>{paper.title}</h3>
-                  {paper.authors?.length ? (
-                    <p className="research-authors">
-                      {paper.authors.map((author, authorIndex) => (
-                        <span key={author}>
-                          {author === 'Sushan Adhikari' ? <strong>{author}</strong> : author}
-                          {authorIndex < paper.authors.length - 1 ? ', ' : ''}
-                        </span>
-                      ))}
-                      {paper.authorNote ? <span className="research-author-note"> · {paper.authorNote}</span> : null}
-                    </p>
-                  ) : null}
-                  <p className="research-meta">
-                    <span className="conference">{paper.venue}</span>
-                    <span className="year">{paper.date}</span>
-                    {paper.note ? <span className="year">{paper.note}</span> : null}
-                  </p>
-                  <div className="research-actions">
-                    {(paper.links || []).map((link) => {
-                      const label = (link.label || '').toLowerCase()
-                      let kindClass = 'research-btn-general'
-                      if (label.includes('paper')) kindClass = 'research-btn-paper'
-                      else if (label.includes('code')) kindClass = 'research-btn-code'
-                      else if (label.includes('certificate') || label.includes('acceptance') || label.includes('email')) {
-                        kindClass = 'research-btn-proof'
-                      } else if (label.includes('scholar')) kindClass = 'research-btn-scholar'
-
-                      return (
-                        <a
-                          href={link.href}
-                          className={`research-btn research-btn-text ${kindClass}`}
-                          title={link.label}
-                          target={link.external === false ? undefined : '_blank'}
-                          rel={link.external === false ? undefined : 'noopener noreferrer'}
-                          key={`${paper.title}-${link.label}`}
-                        >
-                          {link.iconClass ? <i className={link.iconClass}></i> : null}
-                          <span>{link.label}</span>
-                        </a>
-                      )
-                    })}
-                  </div>
-                  <ul className="research-description-list">
-                    {(paper.descriptionLines || [paper.description]).map((line) => (
-                      <li className="research-description" key={`${paper.title}-${line}`}>
-                        {line}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="research-keywords">
-                    <span className="research-keywords-label">Keywords:</span>
-                    <span className="research-keywords-list">
-                      {paper.tags.map((tag, tagIndex) => (
-                        <span className="research-keyword-item" key={tag}>
-                          {tag}
-                          {tagIndex < paper.tags.length - 1 ? <span aria-hidden="true"> · </span> : null}
-                        </span>
-                      ))}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-          ))}
+        </>
+      }
+    >
+      {data.groups.map((group) => (
+        <div className="paper-group" key={group.id}>
+          <h3 className="sub-title">{group.title}</h3>
+          <ul className="papers">
+            {data.papers
+              .filter((paper) => paper.group === group.id)
+              .map((paper) => (
+                <Paper paper={paper} key={paper.title} />
+              ))}
+          </ul>
         </div>
-      </div>
-    </section>
+      ))}
+    </Section>
   )
 }

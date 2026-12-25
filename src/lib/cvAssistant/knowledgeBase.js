@@ -4,16 +4,23 @@
 import {
   aboutData,
   achievementData,
-  blogData,
   certificationData,
   contactData,
   experienceData,
   heroData,
+  leadershipData,
   projectData,
+  publishedPosts,
   researchData,
   startupData,
 } from '../../data/siteData.js'
 import { normalizeText } from './text.js'
+
+const joinParts = (parts) =>
+  parts
+    .filter(Boolean)
+    .map((part) => part.replace(/\.$/, ''))
+    .join('. ') + '.'
 
 export function buildKnowledgeBase() {
   const docs = []
@@ -33,21 +40,15 @@ export function buildKnowledgeBase() {
     category: 'profile',
     source: 'CV · Profile',
     title: 'Core Focus',
-    summary: `Focus areas include ${aboutData.skills
-      .slice(0, 4)
-      .map((group) => group.title)
-      .join(', ')}.`,
+    summary: `Research interests: ${aboutData.interests.join('; ')}.`,
     keywords: ['focus', 'interests', 'specialization'],
     order: 1,
   })
 
   experienceData.timeline.forEach((item, index) => {
-    const isEducation = /b\.eng|exchange semester|iit|university/i.test(item.role) ||
-      /iit|university/i.test(item.org)
-
     docs.push({
       id: `timeline-${index}`,
-      category: isEducation ? 'education' : 'experience',
+      category: item.type === 'education' ? 'education' : 'experience',
       source: 'CV · Experience & Education',
       title: `${item.role} at ${item.org}`,
       summary: `${item.date}. ${item.summary}`,
@@ -78,8 +79,10 @@ export function buildKnowledgeBase() {
       category: 'startups',
       source: 'Portfolio · Startups',
       title: startup.name,
-      summary: `${startup.tagline}. ${startup.description}`,
-      keywords: ['startup', 'founder', 'cofounder', startup.name, ...startup.tech],
+      summary: `${startup.tagline}. ${startup.description} ${startup.metrics
+        .map((metric) => `${metric.label}: ${metric.value}`)
+        .join(', ')}.`,
+      keywords: ['startup', 'founder', 'cofounder', startup.name, startup.role, ...startup.details],
       order: index,
     })
   })
@@ -114,13 +117,25 @@ export function buildKnowledgeBase() {
       category: 'achievements',
       source: 'CV · Achievements',
       title: item.title,
-      summary: `${item.event}. ${item.description}`,
+      summary: joinParts([item.event, item.date, item.description]),
       keywords: ['achievement', 'award', 'winner', 'finalist', item.event, item.title],
       order: index,
     })
   })
 
-  projectData.items.forEach((project, index) => {
+  leadershipData.items.forEach((item, index) => {
+    docs.push({
+      id: `leadership-${index}`,
+      category: 'leadership',
+      source: 'CV · Leadership & Service',
+      title: item.title,
+      summary: joinParts([item.event, item.date, item.description]),
+      keywords: ['leadership', 'service', 'volunteer', 'club', item.title],
+      order: index,
+    })
+  })
+
+  ;[...projectData.items, ...projectData.more].forEach((project, index) => {
     docs.push({
       id: `project-${index}`,
       category: 'projects',
@@ -132,7 +147,7 @@ export function buildKnowledgeBase() {
     })
   })
 
-  blogData.items.forEach((post, index) => {
+  publishedPosts.forEach((post, index) => {
     docs.push({
       id: `blog-${index}`,
       category: 'blog',

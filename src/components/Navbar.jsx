@@ -3,12 +3,13 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 const iconById = {
   home: 'fas fa-home',
   about: 'fas fa-user',
-  portfolio: 'fas fa-briefcase',
+  portfolio: 'fas fa-code',
   research: 'fas fa-flask',
   experience: 'fas fa-briefcase',
   startups: 'fas fa-rocket',
   certifications: 'fas fa-certificate',
   achievements: 'fas fa-trophy',
+  leadership: 'fas fa-heart',
   testimonials: 'fas fa-comments',
   blogs: 'far fa-newspaper',
   contact: 'fas fa-envelope-open',
@@ -33,7 +34,7 @@ function getInitialTheme() {
   return getStoredTheme() || getSystemTheme()
 }
 
-export default function Navbar({ links }) {
+export default function Navbar({ links, moreLinks = [] }) {
   const [active, setActive] = useState('home')
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -44,14 +45,11 @@ export default function Navbar({ links }) {
 
   const mobileLinks = useMemo(
     () => [
-      ...links,
-      { id: 'startups', label: 'Startups' },
-      { id: 'certifications', label: 'Certifications' },
-      { id: 'achievements', label: 'Achievements' },
-      { id: 'testimonials', label: 'Testimonials' },
-      { id: 'blogs', label: 'Blog' },
+      ...links.filter((link) => link.id !== 'contact'),
+      ...moreLinks,
+      ...links.filter((link) => link.id === 'contact'),
     ],
-    [links],
+    [links, moreLinks],
   )
 
   useEffect(() => {
@@ -214,7 +212,7 @@ export default function Navbar({ links }) {
           <a href="#home" className="logo" onClick={(event) => onNavClick(event, 'home')}>
             <span className="logo-text">Sushan</span>
           </a>
-          <button className="mobile-nav-close" onClick={() => setMenuOpen(false)}>
+          <button className="mobile-nav-close" aria-label="Close menu" onClick={() => setMenuOpen(false)}>
             <i className="fas fa-times"></i>
           </button>
         </div>

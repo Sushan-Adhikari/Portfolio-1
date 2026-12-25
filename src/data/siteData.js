@@ -26,8 +26,8 @@ export const heroData = {
     "I work on low-resource NLP, retrieval-augmented generation, and how to tell when a language model's answer can be trusted. I am first author of an ACM ICAIL 2026 paper on Nepali-English legal translation, a teaching assistant at Kathmandu University, and co-founder of Nurvexa Labs, an AI medical-education platform with more than 1,800 registered signups.",
   stats: [
     { value: '4', label: 'Peer-reviewed papers' },
+    { value: '300K+', label: 'Users impacted' },
     { value: '1,800+', label: 'Nurvexa signups' },
-    { value: '3.90/4.00', label: 'CGPA' },
   ],
   actions: [
     {
@@ -77,7 +77,7 @@ export const aboutData = {
   paragraphs: [
     'I started working on Nepali-English legal translation because the corpus I needed did not exist. With my supervisors and bilingual reviewers at Kathmandu University, I built one of 5,024 verified sentence pairs. When we trained one model on both directions together, translation into English improved and translation into Nepali got worse. That result became my first-authored paper at ACM ICAIL 2026.',
     'Evaluation has been the hard part of most of my work. At Nurvexa Labs, early answers from our retrieval system could be wrong while sounding sure. I am interested in when a language model has enough evidence to answer, and what it should do when it does not.',
-    'I hold a B.E. in Computer Engineering from Kathmandu University (CGPA 3.90/4.00), with an exchange semester at IIT Palakkad.',
+    'I hold a B.E. in Computer Engineering from Kathmandu University, with an exchange semester at IIT Palakkad.',
   ],
   interests: [
     'Low-resource and multilingual NLP',
@@ -367,8 +367,9 @@ export const researchData = {
 }`,
     },
     {
-      // Hold: keep to this summary, with no GitHub link, figure or version 2
-      // details, until Sushan confirms that grading has finished.
+      // Hold: keep to this summary and this neutral diagram, with no GitHub link and
+      // no version 2 title, results or figures, until Sushan confirms that grading
+      // has finished.
       group: 'preprint',
       title:
         'AlgoRAG: Retrieval-Augmented Generation for Theoretical Computer Science Education - A Comprehensive Evaluation Framework for Algorithm Analysis and Complexity Theory',
@@ -380,6 +381,15 @@ export const researchData = {
         "A retrieval and evaluation pipeline for theoretical computer science questions. Version 2, a controlled study of whether retrieval improves a model's answers, replaces the evaluation in version 1.",
       ],
       tags: ['Retrieval-augmented generation', 'Evaluation', 'CS education'],
+      figure: {
+        src: '/img/research/algorag-setup',
+        widths: [480, 960],
+        width: 960,
+        height: 600,
+        alt: 'Diagram: one question goes to a model on its own and to a model with retrieval, and their answers are compared.',
+        caption: 'The question behind version 2: does retrieval improve the answers?',
+        href: 'https://arxiv.org/abs/2609.14572',
+      },
       links: [{ label: 'arXiv', href: 'https://arxiv.org/abs/2609.14572' }],
     },
     {
@@ -528,7 +538,7 @@ export const experienceData = {
       role: 'Full-Stack Development Intern',
       org: 'National Pension Management System, Nepal',
       summary:
-        'Contributed liveness detection and backend services to a public-sector platform, using Amazon Rekognition, Spring Boot and PostgreSQL. Designed the UI/UX and 50+ database schemas.',
+        'Contributed liveness detection and backend services to a national platform serving 300K+ users, using Amazon Rekognition, Spring Boot and PostgreSQL. Designed the UI/UX and 50+ database schemas.',
       links: [
         {
           label: 'Certificate',
@@ -551,7 +561,7 @@ export const experienceData = {
       role: 'B.E. in Computer Engineering',
       org: 'Kathmandu University, School of Engineering',
       summary:
-        'CGPA 3.90/4.00, First Division with Distinction. Degree awarded July 2026. Coursework included Data Structures and Algorithms, Algorithms and Complexity, Operating Systems, Computer Vision, and Probability and Statistics.',
+        'First Division with Distinction. Degree awarded July 2026. Coursework included Data Structures and Algorithms, Algorithms and Complexity, Operating Systems, Computer Vision, and Probability and Statistics.',
     },
     {
       type: 'education',

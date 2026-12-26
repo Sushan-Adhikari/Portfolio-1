@@ -20,7 +20,7 @@ function ProjectText({ project }) {
 
 export default function PortfolioSection({ data }) {
   return (
-    <Section id="portfolio" title={data.title}>
+    <Section id="portfolio" title={data.title} intro={<p>{data.intro}</p>}>
       <ul className="projects">
         {data.items.map((project) => (
           <li className="project" key={project.title}>

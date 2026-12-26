@@ -121,6 +121,7 @@ export const aboutData = {
 
 export const projectData = {
   title: 'Projects',
+  intro: 'Dates show when each project was first made. In December 2026 I repaired and tested the ones with a live demo.',
   items: [
     {
       title: 'LegalNLP corpus',
@@ -132,6 +133,58 @@ export const projectData = {
       links: [{ label: 'Code and corpus', href: 'https://github.com/Sushan-Adhikari/LegalNLP' }],
     },
     {
+      title: 'Liveness detection',
+      date: '2025',
+      description:
+        'Tells a real face from a photo of one with an ordinary camera, by measuring depth while the head turns. The page explains each step.',
+      tech: ['Angular', 'Spring Boot', 'MediaPipe'],
+      image: { src: '/img/projects/liveness-640.webp', width: 640, height: 400 },
+      alt: 'A low-poly face with its mouth open and measured points, beside pictures of the steps before',
+      links: [
+        { label: 'Live demo', href: 'https://sushan-adhikari.github.io/liveness-detection/' },
+        { label: 'Code', href: 'https://github.com/Sushan-Adhikari/liveness-detection' },
+      ],
+    },
+    {
+      title: 'SIL compiler',
+      date: '2025',
+      description:
+        'A compiler for a small language that writes MIPS code, from my semester at IIT Palakkad. Follow a program through tokens, parse tree, syntax tree, optimiser and registers, then run it.',
+      tech: ['C', 'Flex', 'Bison', 'WebAssembly'],
+      image: { src: '/img/projects/sil-compiler-640.webp', width: 640, height: 400 },
+      alt: 'A small program on the left and the parse tree of one of its lines beside it',
+      links: [
+        { label: 'Live demo', href: 'https://sushan-adhikari.github.io/Compiler-for-Custom-Language/' },
+        { label: 'Code', href: 'https://github.com/Sushan-Adhikari/Compiler-for-Custom-Language' },
+      ],
+    },
+    {
+      title: 'Agni Netra: forest fire detection',
+      date: '2024',
+      description:
+        'Looks for fire and smoke with a Raspberry Pi camera and sends a text message with the location. Made by a team of three. The page also shows how it does on photos from another collection.',
+      tech: ['YOLOv8m', 'Raspberry Pi', 'ESP32'],
+      image: { src: '/img/projects/agni-netra-640.webp', width: 640, height: 400 },
+      alt: 'A photo of a wildfire with a box around the smoke, and the message that would be sent',
+      links: [
+        { label: 'Live demo', href: 'https://sushan-adhikari.github.io/Agni-Netra/' },
+        { label: 'Code', href: 'https://github.com/Sushan-Adhikari/Agni-Netra' },
+      ],
+    },
+    {
+      title: 'ClaimGuard: insurance fraud',
+      date: '2024',
+      description:
+        'Ranks healthcare providers by how much their claims look like fraud. It also shows how a common mistake in splitting the data makes a model look almost perfect.',
+      tech: ['Python', 'scikit-learn'],
+      image: { src: '/img/projects/claimguard-640.webp', width: 640, height: 400 },
+      alt: 'A grid of healthcare providers with the ones worth checking first marked in red',
+      links: [
+        { label: 'Live demo', href: 'https://sushan-adhikari.github.io/claimguard/' },
+        { label: 'Code', href: 'https://github.com/Sushan-Adhikari/claimguard' },
+      ],
+    },
+    {
       title: 'ManimCalc-1493',
       date: '2026',
       description: '1,493 execution-validated scripts for calculus animations, across 20 function categories.',
@@ -141,14 +194,105 @@ export const projectData = {
       links: [{ label: 'Code', href: 'https://github.com/Sushan-Adhikari/Manim_Visualize' }],
     },
     {
-      title: 'Agni Netra: forest fire detection',
+      title: 'Cosmira',
       date: '2024',
       description:
-        'Fine-tuned YOLOv8n to detect smoke and fire on a Raspberry Pi, with an ESP32 module for location-tagged alerts.',
-      tech: ['YOLOv8n', 'Raspberry Pi', 'ESP32'],
-      image: { src: '/img/projects/agni-netra-640.webp', width: 550, height: 158 },
-      alt: 'Forest fire photos with detection boxes drawn around the flames',
-      links: [{ label: 'Code', href: 'https://github.com/Sushan-Adhikari/Agni-Netra' }],
+        "Explore the solar system in 3D, with planet pages, a quiz and real positions from NASA orbits. NASA Space Apps Nepal People's Choice Award.",
+      tech: ['Astro', 'JavaScript'],
+      image: { src: '/img/projects/cosmira-640.webp', width: 640, height: 400 },
+      alt: 'The planets on their orbits around the Sun, with the speed of Earth',
+      links: [
+        { label: 'Live demo', href: 'https://sushan-adhikari.github.io/Cosmira/' },
+        { label: 'Code', href: 'https://github.com/Sushan-Adhikari/Cosmira' },
+        {
+          label: 'Certificate',
+          href: 'https://drive.google.com/file/d/1_26SMajCbQyXCyQlm-jzeug-TPOgCOm2/view?usp=sharing',
+        },
+      ],
+    },
+    {
+      title: 'MastiskaTrack',
+      date: '2023',
+      description:
+        'A private self-check for signs of depression (PHQ-9), with a sheet for the doctor and helplines in Nepal. The team version from 2023 won the AI Crusade Health Track.',
+      tech: ['JavaScript', 'PHQ-9'],
+      image: { src: '/img/projects/mastiskatrack-640.webp', width: 640, height: 400 },
+      alt: 'One question with four answers, each with fourteen suns that show how many days it means',
+      links: [
+        { label: 'Live demo', href: 'https://sushan-adhikari.github.io/MastiskaTrack/' },
+        { label: 'Code', href: 'https://github.com/Sushan-Adhikari/MastiskaTrack' },
+      ],
+    },
+    {
+      title: 'YourInternetCompanion',
+      date: '2023 - 2025',
+      description: 'Pick a few hobbies, see who you match with, and talk to them. With circles, events and chat. The live demo keeps everything in your browser.',
+      tech: ['React', 'TypeScript', 'Recommendation'],
+      image: { src: '/img/projects/internet-companion-640.webp', width: 640, height: 400 },
+      alt: 'A honeycomb of hobbies beside three people who match the chosen ones',
+      links: [
+        { label: 'Live demo', href: 'https://sushan-adhikari.github.io/yourinternetcompanion_frontend/' },
+        { label: 'Code', href: 'https://github.com/Sushan-Adhikari/yourinternetcompanion_frontend' },
+        { label: 'Server code', href: 'https://github.com/Sushan-Adhikari/yourinternetcompanion_backend' },
+      ],
+    },
+    {
+      title: 'CrowdChain',
+      date: '2023',
+      description:
+        'Crowdfunding where a contract holds the money, and everyone gets it back if the goal is missed. The demo runs a real Ethereum virtual machine in the browser, with play money.',
+      tech: ['Solidity', 'EVM', 'JavaScript'],
+      image: { src: '/img/projects/crowdchain-640.webp', width: 640, height: 400 },
+      alt: 'Campaigns drawn like banknotes under a row of wallets',
+      links: [
+        { label: 'Live demo', href: 'https://sushan-adhikari.github.io/CrowdFunding-Blockchain/' },
+        { label: 'Code', href: 'https://github.com/Sushan-Adhikari/CrowdFunding-Blockchain' },
+      ],
+    },
+    {
+      title: 'Meeting Suite',
+      date: '2025',
+      description: 'Meeting notes that pick out actions, owners, dates and decisions as you type.',
+      tech: ['JavaScript'],
+      image: { src: '/img/projects/meeting-suite-640.webp', width: 640, height: 400 },
+      alt: 'Notes in the middle, with the actions and decisions found in them on the right',
+      links: [
+        { label: 'Live demo', href: 'https://meeting-suite-three.vercel.app' },
+        { label: 'Code', href: 'https://github.com/Sushan-Adhikari/Meeting-Suite' },
+      ],
+    },
+    {
+      title: 'SightRead',
+      date: '2026',
+      description: 'Practise reading piano notes, on screen or with a MIDI keyboard.',
+      tech: ['TypeScript', 'Web MIDI'],
+      image: { src: '/img/projects/sightread-640.webp', width: 640, height: 400 },
+      alt: 'A short exercise on the staff above a piano keyboard',
+      links: [{ label: 'Live demo', href: 'https://sightread-nine.vercel.app' }],
+    },
+    {
+      title: 'Water ripples',
+      date: '2025',
+      description: 'Touch the water: waves with walls, wave makers and refraction. A computer graphics project.',
+      tech: ['WebGL', 'Python'],
+      image: { src: '/img/projects/water-ripples-640.webp', width: 640, height: 400 },
+      alt: 'Straight waves meet a wall with two gaps and spread out as rings on the other side',
+      links: [
+        { label: 'Live demo', href: 'https://sushan-adhikari.github.io/water-ripples/' },
+        { label: 'Code', href: 'https://github.com/Sushan-Adhikari/water-ripples' },
+      ],
+    },
+    {
+      title: 'Vaccine registration',
+      date: '2023',
+      description: 'Book doses at a clinic and keep track of stock. A C++ program for the terminal that also runs in the browser.',
+      tech: ['C++17', 'WebAssembly'],
+      image: { src: '/img/projects/vaccine-640.webp', width: 640, height: 400 },
+      alt: 'A vaccination card beside the page for booking the first dose',
+      links: [
+        { label: 'Live demo', href: 'https://sushan-adhikari.github.io/Vaccine_Registration_System/' },
+        { label: 'Code', href: 'https://github.com/Sushan-Adhikari/Vaccine_Registration_System' },
+      ],
     },
     {
       title: 'Dr. Fish: fish disease and algae bloom detection',
@@ -158,29 +302,6 @@ export const projectData = {
       image: { src: '/img/projects/dr-fish-640.webp', width: 640, height: 640 },
       alt: 'Illustration of a hand holding a globe filled with fish and marine life',
       links: [],
-    },
-    {
-      title: 'MastiskaTrack',
-      date: '2023',
-      description: 'AI-assisted mental health assessment. AI Crusade Health Track winner.',
-      tech: ['NLP', 'LLMs'],
-      image: { src: '/img/projects/mastiskatrack-640.webp', width: 640, height: 267 },
-      alt: 'Illustration of a head in profile with flowers growing inside it and two people talking',
-      links: [{ label: 'Code', href: 'https://github.com/Sushan-Adhikari/MastiskaTrack' }],
-    },
-    {
-      title: 'Cosmira',
-      date: '2024',
-      description: "Interactive space-education web app. NASA Space Apps Nepal People's Choice Award.",
-      tech: ['Web app', 'Education'],
-      image: { src: '/img/projects/cosmira-640.webp', width: 480, height: 270 },
-      alt: 'A model of the solar system beneath a large image of Earth at night',
-      links: [
-        {
-          label: 'Certificate',
-          href: 'https://drive.google.com/file/d/1_26SMajCbQyXCyQlm-jzeug-TPOgCOm2/view?usp=sharing',
-        },
-      ],
     },
   ],
   more: [
@@ -207,6 +328,13 @@ export const projectData = {
       description: 'Public notes with NumPy implementations.',
       tech: ['Python', 'NumPy'],
       links: [{ label: 'Code', href: 'https://github.com/Sushan-Adhikari/statistics-probability-ml' }],
+    },
+    {
+      title: 'CareerQuest',
+      date: '2025',
+      description: 'Suggests jobs from what is in a CV, with pages for job seekers, companies and an administrator.',
+      tech: ['Flask', 'scikit-learn'],
+      links: [{ label: 'Code', href: 'https://github.com/Sushan-Adhikari/JobRecommendation' }],
     },
   ],
 }
@@ -424,7 +552,7 @@ export const researchData = {
       venue: 'Ongoing manuscript',
       date: '2026',
       descriptionLines: [
-        'Trained a ResNet-50 and deformable-Transformer hybrid on 20,000 PubLayNet samples and compared Grad-CAM, attention rollout and LIME on 50 documents.',
+        'Trained a ResNet-50 and Transformer hybrid on 20,000 PubLayNet samples and compared Grad-CAM, attention rollout and LIME on 50 documents.',
       ],
       tags: ['Explainable AI', 'Document AI', 'Interpretability'],
       figure: {

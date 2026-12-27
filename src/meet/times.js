@@ -5,6 +5,10 @@ const format = (options) => { const k = JSON.stringify(options); if (!formats.ha
 export const dayOf = (at, zone) => new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(at)
 export const timeOf = (at, zone) => format({ timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at)
 export const longDay = (at, zone) => format({ timeZone: zone, weekday: 'long', day: 'numeric', month: 'long' }).format(at).replace(',', '')
+export const weekdayOf = (at, zone) => format({ timeZone: zone, weekday: 'long' }).format(at)
+export const shortDay = (at, zone) => format({ timeZone: zone, day: 'numeric', month: 'long' }).format(at)
+/** "a, b and c" */
+export const listed = (all) => (all.length < 2 ? all.join('') : `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`)
 export const cityOf = (zone) => zone.split('/').at(-1).replaceAll('_', ' ').replace('Katmandu', 'Kathmandu')
 
 /** All time zones as [value, name], with the ones in `first` on top and none twice. */

@@ -39,4 +39,6 @@ export const clashes = (all, start, end, id = '') => all.filter((i) => !i.day &&
 /** The next thing that is not over, within a day. */
 export const next = (all, now) => all.find((i) => !i.day && i.kind !== 'request' && i.end > now && i.start < now + 864e5 && i.end - i.start < 864e5) ?? null
 export const rule = (text) => { const [, days, u] = /BYDAY=([A-Z,]+).*?UNTIL=(\d{8}T\d{6}Z)/.exec(text) ?? []; return days ? { days: days.split(',').map((d) => ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'].indexOf(d)), until: Date.parse(u.replace(/(....)(..)(..)T(..)(..)(..)Z/, '$1-$2-$3T$4:$5:$6Z')) } : null }
+/** Only the first week of something that repeats, as `all` is sorted. */
+export const once = (all) => { const seen = new Set(); return all.filter((i) => !i.of || (!seen.has(i.of) && seen.add(i.of))) }
 export { dayOf }

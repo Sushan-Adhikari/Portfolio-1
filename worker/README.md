@@ -42,6 +42,13 @@ What the owner can do in the panel:
 - Enter a class with its group, block and room for a whole semester, leave out a single one, or enter an exam duty. These times are then busy for visitors.
 - Make a meeting, move it, or cancel it, with a message. Google tells everybody.
 
+The same time every week, for teams (`/meet/?for=project-supervision&every=week`):
+
+- It is there once the owner has set the last day of the semester, and only for kinds of meetings that allow it.
+- A time is offered when it is free in at least three weeks and in 70% of the weeks that are left. The other weeks are left out, and the team sees their dates before it asks.
+- It always waits for the owner's yes, and keeps its time until then. In Google it is one entry that repeats.
+- Both sides can cancel one week or all of them, and the owner can move one week or all of them. When it ends or moves after it has begun, the meetings that are over stay in the calendar.
+
 How it works:
 
 - `src/slots.js` works out the free times from the hours set in the panel, the calendar, and a gap around everything else. Summer time is followed.

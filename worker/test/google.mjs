@@ -16,10 +16,11 @@ export async function startGoogle(key, port = 0) {
   /** Every event by itself, with weekly ones taken apart as Google does. */
   const single = () => [...events.values()].filter((e) => e.status !== 'cancelled').flatMap((e) => {
     if (!e.recurrence) return [e]
+    const without = new Set(e.recurrence.slice(1).flatMap((r) => r.match(/^EXDATE:([\dTZ,]+)$/)[1].split(',')))
     const [, days, until] = e.recurrence[0].match(/^RRULE:FREQ=WEEKLY;BYDAY=([A-Z,]+);UNTIL=(\d{8}T\d{6}Z)$/), out = [], stamp = (t) => new Date(t).toISOString().replace(/[-:]|\.\d+/g, '')
     for (let t = time(e, 'start'); stamp(t) <= until; t += 24 * 3600e3) { // Nepal has no summer time
       const id = `${e.id}_${stamp(t)}`, day = new Intl.DateTimeFormat('en', { timeZone: e.start.timeZone, weekday: 'short' }).format(t).slice(0, 2).toUpperCase()
-      if (days.split(',').includes(day) && !gone.has(id)) out.push({ ...e, recurrence: undefined, id, recurringEventId: e.id, start: { dateTime: new Date(t).toISOString() }, end: { dateTime: new Date(t + time(e, 'end') - time(e, 'start')).toISOString() } })
+      if (days.split(',').includes(day) && !gone.has(id) && !without.has(stamp(t))) out.push({ ...e, recurrence: undefined, id, recurringEventId: e.id, start: { dateTime: new Date(t).toISOString() }, end: { dateTime: new Date(t + time(e, 'end') - time(e, 'start')).toISOString() } })
     }
     return out
   })
@@ -46,7 +47,9 @@ export async function startGoogle(key, port = 0) {
           events.set(e.id, made); return made
         },
         patch: (change, calendar, id, options) => {
-          const old = events.get(id); if (!old) throw new Error('Not Found')
+          // one week that is changed becomes an entry of its own
+          const old = events.get(id) ?? single().find((x) => x.id === id); if (!old) throw new Error('Not Found')
+          if (id.includes('_')) gone.add(id)
           const { conferenceData, ...rest } = change, now = { ...old, ...rest, extendedProperties: { private: { ...old.extendedProperties.private, ...change.extendedProperties?.private } } }
           if (change.attendees) now.attendees = answers(change.attendees)
           if (conferenceData) now.hangoutLink = MEET
@@ -61,7 +64,7 @@ export async function startGoogle(key, port = 0) {
           return { items: all.filter((e) => e.extendedProperties.private[k] === v && (e.recurrence || time(e, 'end') > Date.parse(o.timeMin)) && (!o.timeMax || time(e, 'start') < Date.parse(o.timeMax))) }
         },
         get: (calendar, id) => { const e = events.get(id) ?? single().find((x) => x.id === id); if (!e) throw new Error('Not Found'); return e },
-        remove: (calendar, id, options) => { if (id.includes('_')) { gone.add(id); return } const e = events.get(id); e.status = 'cancelled'; tell('cancelled', e, options) },
+        remove: (calendar, id, options) => { if (id.includes('_') && !events.has(id)) { tell('cancelled', single().find((x) => x.id === id), options); gone.add(id); return } const e = events.get(id); e.status = 'cancelled'; tell('cancelled', e, options) },
       },
     },
   })

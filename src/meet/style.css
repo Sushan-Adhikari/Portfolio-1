@@ -81,3 +81,15 @@ form h2 + .soft { margin-top: -0.8rem; }
   .options { gap: 1rem 2rem; }
   .when { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.weekly { grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); }
+.week-days { display: flex; gap: 0.4rem; margin-bottom: 1.3rem; }
+.week-days button { flex: 1; }
+.week-times ul { list-style: none; padding: 0.5rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr)); gap: 0.5rem; }
+.week-times button { width: 100%; padding: 0 0.4rem; background: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font-weight: 500; }
+.week-times button:hover { box-shadow: inset 0 0 0 2px var(--blue); }
+.week-times [aria-pressed='true'] { background: var(--blue); color: var(--on-blue); }
+.coming { max-width: 34rem; margin: 1.8rem 0; }
+.coming ul { list-style: none; padding: 0; margin-top: 0.4rem; }
+.coming li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; min-height: 48px; border-top: 1px solid var(--line); }
+@media (max-width: 900px) { .weekly { grid-template-columns: minmax(0, 1fr); } }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { fromEntry } from '../src/events.js'
-import { atNight, freeStarts, local, moment, offers, readEntry, readRequest, readSettings, starts, upgrade, USUAL, without } from '../src/slots.js'
+import { fromEntry, ended, everyWeek, recurrence, weekly } from '../src/events.js'
+import { atNight, freeStarts, local, moment, offers, readEntry, readRequest, readSettings, starts, upgrade, USUAL, without, weeklyStarts } from '../src/slots.js'
 import { declined, remember, reminders } from '../src/watch.js'
 
 const utc = (s) => Date.parse(`${s}Z`), none = { busy: [], booked: [] }
@@ -135,4 +135,30 @@ test('what is worth a notification', () => {
   assert.deepEqual(reminders(known, { meetings: 30, others: 0 }, [`a@${at}`], NOW), [])
   assert.deepEqual(declined(known, [e('a', 'meeting', at, ['declined', 'accepted']), e('new', 'meeting', at, ['declined'])]).map((x) => x.id), ['a'])
   assert.doesNotMatch(JSON.stringify(known), /title|email|name/)
+})
+
+test('weekly times are free nearly every week, and say which weeks are left out', () => {
+  const zone = 'Asia/Kathmandu', now = moment('2027-01-01', '08:00', zone), at = (d, t = '17:00') => moment(d, t, zone)
+  const s = { ...structuredClone(USUAL), week: { ...USUAL.week, 0: [], 1: [], 2: [['17:00', '18:00', 'online']], 3: [], 4: [], 5: [] }, gap: 10, semester: '2027-03-31', off: ['2027-01-26'] }
+  const all = (busy = [], more = {}) => weeklyStarts({ ...s, ...more }, { busy, booked: [] }, { length: 30, how: 'online' }, now)
+  const [five, half] = all()
+  assert.deepEqual([five.start, five.last, five.count, five.skip], [at('2027-01-05'), at('2027-03-30'), 12, [at('2027-01-26')]])
+  assert.equal(half.start, at('2027-01-05', '17:30'))
+  // busy in the first and in one other week
+  const one = (d) => [at(d), at(d, '17:20')]
+  assert.deepEqual(all([one('2027-01-05'), one('2027-02-16')])[0], { start: at('2027-01-12'), last: at('2027-03-30'), count: 10, skip: [at('2027-01-26'), at('2027-02-16')] })
+  // busy in half of the weeks: only the other time is left, and that one keeps its gap
+  assert.equal(all(['2027-01-05', '2027-01-12', '2027-01-19', '2027-02-02', '2027-02-09'].map((d) => [at(d), at(d, '17:10')])).length, 1)
+  assert.deepEqual(all([], { semester: '' }), [])
+  assert.deepEqual(all([], { semester: '2027-01-10' }), [], 'too late in the semester')
+  assert.deepEqual(weeklyStarts(s, { busy: [], booked: [] }, { length: 30, how: 'person' }, now), [])
+})
+
+test('weekly times in words, and as rules of a calendar', () => {
+  const zone = 'Asia/Kathmandu', at = (d) => moment(d, '17:00', zone), w = { start: at('2027-01-05'), last: at('2027-03-30'), skip: [at('2027-01-26')] }
+  assert.deepEqual(recurrence(w, zone), ['RRULE:FREQ=WEEKLY;BYDAY=TU;UNTIL=20270330T111500Z', 'EXDATE:20270126T111500Z'])
+  assert.equal(everyWeek(weekly(w), w.start, w.start + 30 * 60e3, zone), 'every Tuesday, 17:00 to 17:30, from 5 January to 30 March, not on 26 January')
+  const over = ended({ start: w.start, data: weekly(w) }, zone, at('2027-02-10'))
+  assert.deepEqual(over.event.recurrence, ['RRULE:FREQ=WEEKLY;BYDAY=TU;UNTIL=20270210T111500Z', 'EXDATE:20270126T111500Z'])
+  assert.deepEqual(ended({ start: w.start, data: weekly(w) }, zone, at('2027-05-10')).data, { last: String(w.last) }, 'nothing is made longer')
 })

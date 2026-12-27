@@ -1,5 +1,5 @@
 // The windows for looking at something in the calendar, and for entering or changing it.
-import { company } from '../../worker/src/events.js'
+import { company, everyWeek } from '../../worker/src/events.js'
 import { moment, nextDate, weekday } from '../../worker/src/slots.js'
 import { make, twice } from '../lib/dom.js'
 import { both, dayOf, longDay, timeOf } from '../meet/times.js'
@@ -25,6 +25,8 @@ export function look(item, { zone, done, data }) {
   const e = item.entry, d = e.data ?? {}, facts = [], fact = (name, ...value) => { if (value.some(Boolean)) facts.push(make('dt', {}, name), make('dd', {}, value)) }
   if (item.day) fact('When', new Date(`${item.start}T12:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }))
   else fact('When', span(e.start ?? e.from, e.end ?? e.to, zone))
+  const weekly = Boolean(d.weekly && e.of)
+  if (weekly) fact('Repeats', item.kind === 'request' ? everyWeek(d, e.start, e.end, zone).replace('every', 'Every') : `Every week until ${longDay(Number(d.last), zone)}`)
   if (d.zone && d.zone !== zone && item.start) { const { theirs } = both(item.start, 30, zone, d.zone); if (theirs) fact('For them', theirs) }
   fact('Class', d.group); fact('With', d.teacher)
   fact('Where', /^https?:\/\/\S+$/.test(e.place) ? link(e.place, e.place) : e.place)
@@ -35,19 +37,26 @@ export function look(item, { zone, done, data }) {
 
   const told = item.kind === 'request' || e.guests?.length > 0, say = make('textarea', { rows: 2, maxLength: 1000, id: 'say' }), act = make('div', { className: 'do' })
   const run = (work, text) => async () => { const r = await work(); box.close(); await done(r?.mailed === false ? `${text} Google could not send your message, please write to them yourself.` : text) }
-  const remove = () => ask(`/schedule/entries/${item.id}`, 'DELETE', { say: say.value })
+  const whole = weekly && item.kind === 'request' ? e.of : item.id // a request for every week gets one answer
+  const remove = () => ask(`/schedule/entries/${whole}`, 'DELETE', { say: say.value })
   if (item.kind === 'request') {
-    const yes = make('button', { type: 'button' }, 'Accept and invite'); yes.onclick = async () => { yes.disabled = true; try { await run(() => ask(`/schedule/entries/${item.id}/accept`, 'POST', { say: say.value }), 'Accepted. Google sends the invitations.')() } catch (x) { yes.disabled = false; says.textContent = x.message } }
+    const yes = make('button', { type: 'button' }, 'Accept and invite'); yes.onclick = async () => { yes.disabled = true; try { await run(() => ask(`/schedule/entries/${whole}/accept`, 'POST', { say: say.value }), 'Accepted. Google sends the invitations.')() } catch (x) { yes.disabled = false; says.textContent = x.message } }
     act.append(yes, twice('Decline', 'Press again to decline', run(remove, 'Declined, and told them.')))
   } else if (item.kind !== 'other') {
     if (e.meet) act.append(link(e.meet, 'Google Meet'))
-    const change = make('button', { type: 'button', className: 'second' }, item.kind === 'class' ? 'Change every week' : item.kind === 'meeting' ? 'Move or change' : 'Change')
+    const change = make('button', { type: 'button', className: 'second' }, item.kind === 'class' ? 'Change every week' : weekly ? 'Move or change this week' : item.kind === 'meeting' ? 'Move or change' : 'Change')
     change.onclick = async () => {
       change.disabled = true
-      try { const whole = e.of ? (await ask('/schedule/classes')).classes.find((c) => c.id === e.of) : e; box.close(); edit({ entry: whole ?? e, zone, done, data }) } catch (x) { change.disabled = false; says.textContent = x.message }
+      try { const whole = e.of && !weekly ? (await ask('/schedule/classes')).classes.find((c) => c.id === e.of) : e; box.close(); edit({ entry: whole ?? e, zone, done, data }) } catch (x) { change.disabled = false; says.textContent = x.message }
     }
     act.prepend(change)
-    act.append(twice(item.kind === 'class' ? 'Leave out this one' : item.kind === 'meeting' ? 'Cancel the meeting' : 'Remove', told ? 'Press again to cancel and tell them' : 'Press again to be sure', run(remove, item.kind === 'class' ? 'This class is out. The other weeks stay.' : told ? 'Cancelled, and told them.' : 'Removed.')))
+    act.append(twice(item.kind === 'class' ? 'Leave out this one' : weekly ? 'Cancel this week' : item.kind === 'meeting' ? 'Cancel the meeting' : 'Remove', told ? 'Press again to cancel and tell them' : 'Press again to be sure', run(remove, item.kind === 'class' ? 'This class is out. The other weeks stay.' : told ? 'Cancelled, and told them.' : 'Removed.')))
+    if (weekly) { // first the two ways to move it, then the two ways to cancel it
+      const all = make('button', { type: 'button', className: 'second' }, 'Move every week'); all.onclick = () => { box.close(); edit({ entry: { ...e, id: e.of }, every: true, zone, done, data }) }
+      change.after(all)
+      act.append(twice('Cancel every week', 'Press again to end them all', run(() => ask(`/schedule/entries/${e.of}`, 'DELETE', { say: say.value, every: true }), 'Cancelled from now on, and told them.')))
+      if (e.meet) act.append(act.querySelector('a'))
+    }
   } else if (e.meet) act.append(link(e.meet, 'Google Meet'))
   if (item.day && item.end > dayOf(Date.now(), zone)) { // such as a national holiday
     const dates = []; for (let x = item.start; x < item.end && dates.length < 40; x = nextDate(x)) dates.push(x)
@@ -78,7 +87,7 @@ function values(entry, zone) {
 }
 
 /** The form for a class, a duty or a meeting. With `entry` it changes that one. */
-export function edit({ entry, date, from, zone, done, data }) {
+export function edit({ entry, date, from, zone, done, data, every: series }) {
   const [day, hour] = soon(zone), before = entry && values(entry, zone)
   const v = entry
     ? { ...before }
@@ -139,6 +148,7 @@ export function edit({ entry, date, from, zone, done, data }) {
     } catch (x) { says.textContent = x.message; save.disabled = false }
   }
   draw(); compare()
-  const box = dialog(entry ? 'Change' : 'New', form)
+  if (series) form.prepend(make('p', { className: 'read' }, 'The new day and time count from the date below until the semester ends. Weeks in which you are not free are left out. Meetings that are over stay in your calendar.'))
+  const box = dialog(series ? 'Move every week' : entry ? 'Change' : 'New', form)
   body.querySelector('input')?.focus()
 }

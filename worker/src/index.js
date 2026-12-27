@@ -9,7 +9,7 @@ import { meetings } from './meetings.js'
 import { newKeys, push, readPush } from './push.js'
 import { schedule } from './schedule.js'
 import { upgrade } from './slots.js'
-import { declined, remember, reminders } from './watch.js'
+import { declined, once, remember, reminders } from './watch.js'
 import { when } from './events.js'
 
 const QUARTER = 15 * 60e3
@@ -59,7 +59,7 @@ async function answer(request, url, env, origin, later) {
     return ask(request, env, book, read, who(request).address)
   }
 
-  if (path === 'GET /times' || url.pathname.startsWith('/meeting')) return meetings(request, url, path, env, book, origin, read, later)
+  if (path === 'GET /times' || path === 'GET /weekly' || url.pathname.startsWith('/meeting')) return meetings(request, url, path, env, book, origin, read, later)
 
   if (/^\/(report|messages|content|schedule|session|sessions|push)(\/|$)/.test(url.pathname)) {
     if (!env.PANEL_PASSWORD) return json({ message: 'No password is set on the server yet.' }, 503)
@@ -170,18 +170,20 @@ export class Book extends DurableObject {
   }
   /** The calendar has changed: look at it again soon, for visitors and for reminders. */
   async changed() { this.busy = null; this.counter.set('look', 0); await this.ctx.storage.setAlarm(Date.now() + 3000) }
-  /** Busy times of the next weeks, at most two minutes old. Visitors who come together share one question to Google. */
-  async calendar() {
-    const now = Date.now()
-    if (!this.busy || this.busy.until < now) {
-      const asked = { until: now + 2 * 60e3 }
-      asked.answer = google(this.env, 'look', { from: now - DAY, to: now + 62 * DAY }).then((a) => {
-        if (a.error) { if (this.busy === asked) this.busy = null; return { error: a.error } }
-        return { busy: a.busy, booked: a.entries.filter((e) => e.kind === 'meeting' || (e.kind === 'request' && e.data.way !== 'propose')).map((e) => e.start) }
-      })
-      this.busy = asked
+  /** Busy times of the next weeks, or up to `until`, at most two minutes old. Visitors who come together share one question to Google. */
+  async calendar(until = 0) {
+    const now = Date.now(), PART = 62 * DAY
+    if (!this.busy || this.busy.until < now) this.busy = { until: now + 2 * 60e3, from: now, parts: [] }
+    const asked = this.busy, parts = Math.min(5, Math.max(1, Math.ceil((until - asked.from) / PART)))
+    for (let i = 0; i < parts; i++) asked.parts[i] ??= google(this.env, 'look', { from: asked.from + (i ? i * PART : -DAY), to: asked.from + (i + 1) * PART })
+    const all = await Promise.all(asked.parts.slice(0, parts)), bad = all.find((a) => a.error)
+    if (bad) { if (this.busy === asked) this.busy = null; return { error: bad.error } }
+    // something that lies across two parts comes twice
+    const entries = [...new Map(all.flatMap((a) => a.entries).filter((e) => e.kind === 'meeting' || e.kind === 'request').map((e) => [e.id, e])).values()]
+    return {
+      busy: all.flatMap((a) => a.busy), booked: entries.filter((e) => e.kind === 'meeting' || e.data.way !== 'propose').map((e) => e.start),
+      entries: entries.map((e) => ({ id: e.id, of: e.of, start: e.start, end: e.end, email: (e.data.email ?? '').toLowerCase() })),
     }
-    return this.busy.answer
   }
   /** Counts wrong passwords. After ten from one address, even the right one has to wait. */
   mayEnter(address, right) {
@@ -206,7 +208,7 @@ export class Book extends DurableObject {
       if (!found.error) {
         const before = c.setting('known') ?? []
         c.set('known', remember(found.entries))
-        for (const e of declined(before, found.entries)) await this.ring({ title: `Declined: ${title(e)}`, body: when(e.start, e.end, zone), part: 'meetings', tag: e.id })
+        for (const e of once(declined(before, found.entries))) await this.ring({ title: `Declined: ${title(e)}`, body: when(e.start, e.end, zone), part: 'meetings', tag: e.id })
       }
       c.set('look', now + QUARTER)
     }

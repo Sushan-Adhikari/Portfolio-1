@@ -4,7 +4,7 @@ import { make } from '../lib/dom.js'
 import { dayOf, longDay, monthName, timeOf } from '../meet/times.js'
 import { ask } from './door.js'
 import { edit, look, span } from './entry.js'
-import { items, KINDS, next, onDay, weekOf } from './items.js'
+import { items, KINDS, next, onDay, once, weekOf } from './items.js'
 
 const NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], HOUR = 52, wide = matchMedia('(min-width: 861px)')
 // `alone`: one day over the whole width. Phones always show one
@@ -54,9 +54,9 @@ const soonOr = (start, end, zone, today) => { const d = dayOf(start, zone), near
 function draw(place, says, done) {
   const { settings: { zone }, problem, kept } = data, all = items(data), now = Date.now(), with_ = { zone, done, data }, today = dayOf(now, zone)
   const scroll = place.querySelector('.grid')?.scrollTop, soon = next(all, now)
-  const requests = all.filter((i) => i.kind === 'request' && i.end > now), ahead = all.filter((i) => i.kind === 'meeting' && i.end > now && i !== soon)
+  const requests = once(all.filter((i) => i.kind === 'request' && i.end > now)), ahead = once(all.filter((i) => i.kind === 'meeting' && i.end > now && i !== soon))
   dispatchEvent(new CustomEvent('waiting', { detail: requests.length }))
-  const line = (i, about, more = '') => { const b = make('button', { type: 'button', className: `line ${more}` }, make('span', {}, soonOr(i.start, i.end, zone, today)), make('b', {}, i.entry.data?.name || i.title), about ? make('span', {}, about) : null); b.onclick = () => look(i, with_); return make('li', {}, b) }
+  const line = (i, about, more = '') => { const b = make('button', { type: 'button', className: `line ${more}` }, make('span', {}, soonOr(i.start, i.end, zone, today), i.entry.data?.weekly ? ', and every week' : null), make('b', {}, i.entry.data?.name || i.title), about ? make('span', {}, about) : null); b.onclick = () => look(i, with_); return make('li', {}, b) }
   const what = (i) => [i.entry.data.typeName, i.entry.data.detail === i.entry.title ? '' : i.entry.data.detail].filter(Boolean).join(': ')
   const list = (title, className, ...rows) => make('section', { className }, make('h2', {}, title), make('ul', {}, rows))
   const join = soon?.entry.meet && soon.start - now < 30 * 60e3 ? make('a', { className: 'button', href: soon.entry.meet, target: '_blank', rel: 'noopener' }, 'Join Google Meet') : null

@@ -3,7 +3,9 @@ const MINUTE = 60_000, HOUR = 60 * MINUTE
 export const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 export const LENGTHS = [15, 30, 45, 60, 90]
 
-const type = (id, name, about, question, lengths, way = 'book') => ({ id, name, about, question, lengths, how: 'both', way, listed: true })
+// one kind lets teams keep the same time every week, once the owner has set the end of the semester
+const WEEKLY = 'project-supervision'
+const type = (id, name, about, question, lengths, way = 'book') => ({ id, name, about, question, lengths, how: 'both', way, listed: true, weekly: id === WEEKLY })
 export const USUAL = {
   on: false,
   zone: 'Asia/Kathmandu',
@@ -15,6 +17,7 @@ export const USUAL = {
   gap: 10, // free minutes before and after everything else in the calendar
   most: 3, // meetings on one day
   night: true, // nobody is offered a time in their own night, so hours after midnight are for people far away
+  semester: '', // the last day for weekly times, such as 2027-03-31. Empty: nobody can have one
   note: '',
   place: 'Department of Computer Science and Engineering, Kathmandu University, Dhulikhel', // for meetings in person
   // way: "book" is fixed at once, "ask" waits for the owner's yes, and with "propose" the visitor names the time and place
@@ -67,6 +70,7 @@ export function upgrade(kept) {
   // the first version had two numbers for each span, and only met online
   s.week = Object.fromEntries(DAYS.map((_, d) => [d, (s.week[d] ?? []).map(([a, b, how]) => [a, b, how ?? 'online'])]))
   if (!kept.types && kept.lengths) s.types.forEach((t) => { if (t.way !== 'propose') t.lengths = kept.lengths })
+  s.types = s.types.map((t) => ({ ...t, weekly: t.weekly ?? t.id === WEEKLY }))
   delete s.lengths
   return s
 }
@@ -100,12 +104,14 @@ export function readSettings(b) {
     if (!lengths.length || !lengths.every((l) => LENGTHS.includes(l))) return `${name}: please choose at least one length.`
     if (!HOW.includes(t.how) || !WAYS.includes(t.way)) return `${name} has a choice that is unknown.`
     if (types.some((o) => o.id === id || o.name === name)) return `There are two kinds called ${name}.`
-    types.push({ id, name, about: line(t.about, 200), question: line(t.question, 100), lengths, how: t.how, way: t.way, listed: t.listed !== false })
+    types.push({ id, name, about: line(t.about, 200), question: line(t.question, 100), lengths, how: t.how, way: t.way, listed: t.listed !== false, weekly: t.weekly === true && t.way !== 'propose' })
   }
+  const semester = b.semester || ''
+  if (semester && !isDate(semester)) return 'The last day of the semester is not a date.'
   const place = line(b.place, 200), remind = { meetings: b.remind?.meetings, others: b.remind?.others }
   if (!whole(remind.meetings, 0, 1440) || !whole(remind.others, 0, 1440)) return 'A reminder can come up to 1440 minutes before.'
   if (!place && ([...Object.values(week).flat().map((s) => s[2]), ...extra.map((e) => e.how)].some((h) => h !== 'online'))) return 'Please say where people meet you in person.'
-  return { on: b.on === true, zone: b.zone, week, extra, off, notice: b.notice, ahead: b.ahead, gap: b.gap, most: b.most, night: b.night !== false, note: lines(b.note, 400), place, types, remind }
+  return { on: b.on === true, zone: b.zone, week, extra, off, notice: b.notice, ahead: b.ahead, gap: b.gap, most: b.most, night: b.night !== false, semester, note: lines(b.note, 400), place, types, remind }
 }
 
 const fits = (span, how) => span === 'both' || span === how
@@ -140,6 +146,51 @@ export function starts(settings, { busy, booked = [] }, { length, how = 'online'
   const sorted = (set) => [...set].sort((a, b) => a - b)
   return { free: sorted(free), taken: sorted(taken).filter((t) => !free.has(t)) }
 }
+const LONGEST = 240 // days that a weekly time can go on
+/**
+ * The same time every seven days from `date` on, until the last day. Weeks that are not free are left out, and are in `skip`.
+ * Returns { start, last, count, skip, total }, where start and last are free.
+ */
+export function weeksFrom({ zone, gap, most, off }, { busy, booked = [] }, { date, time, length, until }, first) {
+  const perDay = new Map(), all = []
+  for (const b of booked) { const [d] = local(b, zone); perDay.set(d, (perDay.get(d) ?? 0) + 1) }
+  for (let d = date; d <= until; d = nextDate(d, 7)) {
+    const at = moment(d, time, zone)
+    if (at === null || at < first) continue
+    const end = at + length * MINUTE
+    all.push({ at, free: !off.includes(d) && (perDay.get(d) ?? 0) < most && !busy.some(([a, b]) => at < b + gap * MINUTE && end > a - gap * MINUTE) })
+  }
+  const total = all.length
+  while (all.length && !all[0].free) all.shift()
+  while (all.length && !all.at(-1).free) all.pop()
+  return { start: all[0]?.at, last: all.at(-1)?.at, count: all.filter((w) => w.free).length, skip: all.filter((w) => !w.free).map((w) => w.at), total }
+}
+/** The last day for weekly times as a date, or '' when there is not enough of the semester left. */
+export function weeklyUntil({ semester, zone, notice }, now) {
+  const [soon] = local(now + notice * HOUR + 14 * 24 * HOUR, zone), [far] = local(now + LONGEST * 24 * HOUR, zone)
+  return semester && semester >= soon ? (semester < far ? semester : far) : ''
+}
+/** Times that are free in at least three weeks, and in nearly all until the semester ends. One for each day of the week and hour. */
+export function weeklyStarts(settings, calendar, { length, how }, now) {
+  const { zone, week, notice } = settings, until = weeklyUntil(settings, now), first = now + notice * HOUR, out = [], step = Math.min(30, length)
+  if (!until) return out
+  const [from] = local(first, zone)
+  for (let i = 0; i < 7; i++) {
+    const date = nextDate(from, i), seen = new Set()
+    for (const [a, b, span] of week[weekday(date)] ?? []) {
+      if (!fits(span, how)) continue
+      const [h, m] = a.split(':').map(Number), [eh, em] = b.split(':').map(Number)
+      for (let t = h * 60 + m; t + length <= eh * 60 + em; t += step) {
+        const time = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`
+        if (seen.has(time)) continue
+        seen.add(time)
+        const w = weeksFrom(settings, calendar, { date, time, length, until }, first)
+        if (w.count >= 3 && w.count >= 0.7 * w.total) out.push({ start: w.start, last: w.last, count: w.count, skip: w.skip })
+      }
+    }
+  }
+  return out
+}
 /** Whether `at` is between midnight and six for a visitor. In person, the owner's clock counts. */
 export const atNight = (at, how, zone, home) => local(at, how === 'person' ? home : zone)[1] < '06:00'
 export const freeStarts = (...all) => starts(...all).free
@@ -171,6 +222,10 @@ export function readRequest(b, settings, now) {
   if (!kind) return 'Please choose what the meeting is about.'
   const r = { type: kind.id, way: kind.way, how: b.how, length: Number(b.length), start: Number(b.start), place: '', name: line(b.name, 80), email: line(b.email, 120), others: readPeople(b.others, 8, line(b.email, 120)), detail: line(b.detail, 120), note: lines(b.note, 800), zone: isZone(String(b.zone ?? '')) ? String(b.zone) : settings.zone }
   if (!['online', 'person'].includes(r.how)) return 'Please choose online or in person.'
+  if (b.weekly === true) {
+    if (!kind.weekly || !weeklyUntil(settings, now)) return 'This cannot be booked every week.'
+    r.weekly = true; r.way = 'ask' // it takes a place for months, so the owner always answers
+  }
   if (kind.way === 'propose') {
     r.start = isDate(b.date) && isTime(b.time) ? moment(b.date, b.time, r.zone) : null
     if (r.start === null) return 'Please enter the date and the time.'

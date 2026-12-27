@@ -141,6 +141,71 @@ test('classes repeat every week, block their time, and can be left out once', as
   assert.equal(google.events.get(body.entry.id).status, 'confirmed')
 })
 
+test('a team asks for the same time every week, and both sides can cancel one week or all', async () => {
+  const { settings } = (await call('GET', '/schedule', undefined, owner)).body, path = '/weekly?how=online&length=30', wish = { ...guest, name: 'Dipa', email: 'dipa@example.com', others: [{ name: 'Esha', email: 'e@example.com' }], weekly: true }
+  assert.equal((await call('GET', path)).status, 400, 'not before the owner has set the end of the semester')
+  assert.equal((await call('GET', '/times')).body.types[0].weekly, false)
+  await call('PUT', '/schedule', { ...settings, semester: inDays(90), off: [inDays(17)] }, owner)
+  assert.equal((await call('GET', '/times')).body.types[0].weekly, true)
+  const { times: all } = (await call('GET', path)).body, slot = all.find((w) => w.skip.length === 1 && local(w.skip[0], ZONE)[0] === inDays(17) && local(w.start, ZONE)[0] <= inDays(10)), noon = local(slot.start, ZONE)[1]
+  assert.ok(slot.count >= 10)
+  assert.equal((await call('POST', '/meetings', { ...wish, start: slot.start + 60e3 })).status, 409)
+  assert.equal((await call('POST', '/meetings', { ...wish, type: 'research-discussion', start: slot.start })).status, 400)
+
+  // asked: nobody is invited, but the time is kept
+  const told = google.told.length, asked = (await call('POST', '/meetings', { ...wish, start: slot.start })).body.meeting
+  assert.deepEqual([asked.waiting, asked.weekly.weeks.length, asked.weekly.skip, google.told.length], [true, slot.count, slot.skip, told])
+  assert.match(google.mails.at(-1).body, /every \w+day, \d\d:\d\d to \d\d:\d\d, from .* to .*, not on /)
+  assert.ok((await times()).taken.includes(slot.start))
+  assert.ok(!(await call('GET', path)).body.times.some((w) => local(w.start, ZONE)[1] === noon && (w.start - slot.start) % (7 * 864e5) === 0))
+  assert.match((await call('POST', '/meetings', { ...wish, start: all.at(-1).start })).body.message, /already is a weekly time/)
+  const single = (await call('POST', '/meetings', { ...wish, weekly: false, start: (await times()).free[0] })).body.meeting
+  assert.equal(single.waiting, false, 'a single meeting is still possible')
+  await call('DELETE', `/meetings/${single.id}`)
+
+  // accepted, from any of its weeks
+  const weeks = async () => (await call('GET', `/meetings/${asked.id}`)).body.meeting.weekly.weeks
+  const yes = await call('POST', `/schedule/entries/${(await weeks())[2].id}/accept`, {}, owner)
+  assert.deepEqual([yes.status, yes.body.entry.id, yes.body.entry.kind, yes.body.entry.meet], [200, asked.id, 'meeting', 'https://meet.google.com/abc-defg-hij'])
+  assert.deepEqual(google.told.at(-1).to, ['dipa@example.com', 'e@example.com'])
+
+  // one week less, by the team and by the owner
+  let now = await weeks()
+  assert.equal((await call('DELETE', `/meetings/${now[1].id}`)).body.cancelled, true)
+  assert.equal((await call('DELETE', `/schedule/entries/${now[3].id}`, { say: 'I am ill.' }, owner)).body.mailed, true)
+  assert.deepEqual((await weeks()).map((w) => w.start), now.filter((_, i) => i !== 1 && i !== 3).map((w) => w.start))
+  assert.ok((await times()).free.includes(now[1].start), 'and that time is free again')
+
+  // one week moved, then all of them
+  now = await weeks()
+  const [day] = local(now[1].start, ZONE), entry = { kind: 'meeting', title: 'Project supervision', how: 'online', place: '', guests: ['dipa@example.com', 'e@example.com'], note: '' }
+  const one = await call('PUT', `/schedule/entries/${now[1].id}`, { ...entry, date: nextDate(day), from: '08:00', to: '08:30' }, owner)
+  assert.equal(one.body.entry.start, moment(nextDate(day), '08:00', ZONE))
+  assert.equal((await weeks()).length, now.length)
+  const [next] = local(now[0].start, ZONE), moved = await call('PUT', `/schedule/entries/${asked.id}`, { ...entry, date: nextDate(next), from: '07:00', to: '07:30' }, owner)
+  assert.equal(moved.status, 200)
+  assert.equal(local(moved.body.entry.start, ZONE)[1], '07:00')
+
+  // the end: before it has begun it is gone, afterwards the weeks before stay
+  const event = google.events.get(asked.id), back = 21 * 864e5, past = (t) => ({ ...t, dateTime: new Date(Date.parse(t.dateTime) - back).toISOString() })
+  google.events.set(asked.id, { ...event, start: past(event.start), end: past(event.end) })
+  await call('PUT', '/schedule', { ...settings, semester: inDays(90) }, owner) // the server forgets the calendar
+  const before = (await call('GET', `/schedule?from=${Date.now() - 40 * 864e5}&to=${Date.now()}`, undefined, owner)).body.entries.filter((e) => e.of === asked.id).length
+  assert.ok(before >= 1)
+  assert.equal((await call('DELETE', `/schedule/entries/${asked.id}`, { every: true, say: 'Well done.' }, owner)).body.mailed, true)
+  assert.match(google.mails.at(-1).body, /^Well done\.\n\nThe weekly meeting is cancelled from today on/)
+  const left = (await call('GET', `/schedule?from=${Date.now() - 40 * 864e5}&to=${Date.now() + 50 * 864e5}`, undefined, owner)).body.entries.filter((e) => e.of === asked.id && !e.id.endsWith('x') && !google.events.has(e.id))
+  assert.equal(left.length, before)
+  // moved after it has begun: a new entry from now on, and the weeks before stay
+  const again = await call('PUT', `/schedule/entries/${asked.id}`, { ...entry, date: inDays(4), from: '06:00', to: '06:30' }, owner), fresh = again.body.entry
+  assert.notEqual(fresh.id, asked.id)
+  assert.deepEqual([fresh.data.email, fresh.start, fresh.meet], ['dipa@example.com', moment(inDays(4), '06:00', ZONE), 'https://meet.google.com/abc-defg-hij'])
+  assert.equal((await call('DELETE', `/meetings/${fresh.id}`)).body.cancelled, true, 'the team ends it')
+  assert.equal(google.events.get(fresh.id).status, 'cancelled')
+  for (const id of google.events.keys()) if (id.startsWith(`${asked.id}_`)) await call('DELETE', `/schedule/entries/${id}`, {}, owner)
+  await call('PUT', '/schedule', settings, owner)
+})
+
 test('a kind that is not listed has its own link, and some kinds wait for a yes', async () => {
   const types = USUAL.types.map((t) => (t.id === 'career-advice' ? { ...t, listed: false } : t.id === 'something-else' ? { ...t, how: 'person' } : t))
   await call('PUT', '/schedule', { ...USUAL, on: true, week: always, gap: 0, most: 4, types }, owner)

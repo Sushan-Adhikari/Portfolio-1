@@ -271,6 +271,30 @@ export const projectData = {
       links: [{ label: 'Live demo', href: 'https://sightread-nine.vercel.app' }],
     },
     {
+      title: 'Cause or coincidence?',
+      date: '2026',
+      description: 'A game about causal discovery: dials move together, and you turn and hold them to find the hidden wires.',
+      tech: ['JavaScript', 'Causal inference'],
+      image: { src: '/img/projects/cause-or-coincidence-640.webp', width: 640, height: 400 },
+      alt: 'A panel with three dials and wires from one dial to the other two',
+      links: [
+        { label: 'Live demo', href: 'https://sushan-adhikari.github.io/cause-or-coincidence/' },
+        { label: 'Code', href: 'https://github.com/Sushan-Adhikari/cause-or-coincidence' },
+      ],
+    },
+    {
+      title: 'Fourier',
+      date: '2026',
+      description: 'A drawing, a sound and a picture are each a recipe of waves. Change the recipe, and rub the stripes out of a picture.',
+      tech: ['JavaScript', 'Web Audio'],
+      image: { src: '/img/projects/fourier-640.webp', width: 640, height: 400 },
+      alt: 'Turning circles draw a line of mountains, with one bar for each circle',
+      links: [
+        { label: 'Live demo', href: 'https://sushan-adhikari.github.io/fourier/' },
+        { label: 'Code', href: 'https://github.com/Sushan-Adhikari/fourier' },
+      ],
+    },
+    {
       title: 'Water ripples',
       date: '2025',
       description: 'Touch the water: waves with walls, wave makers and refraction. A computer graphics project.',
@@ -284,11 +308,11 @@ export const projectData = {
     },
     {
       title: 'Semester labs',
-      date: '2024 - 2026',
-      description: 'CPU scheduling as a bank queue, memory allocation, and drawings made of Fourier circles. The first two began as operating systems coursework.',
+      date: '2024',
+      description: 'CPU scheduling as a bank queue, and four ways to place programs in memory. Operating systems coursework, rebuilt for the browser.',
       tech: ['JavaScript', 'Python'],
       image: { src: '/img/projects/semester-labs-640.webp', width: 640, height: 400 },
-      alt: 'Turning circles, one on the end of the other, draw a line of mountains',
+      alt: 'Customers of a bank served in three different orders',
       links: [
         { label: 'Live demo', href: 'https://sushan-adhikari.github.io/semester-labs/' },
         { label: 'Code', href: 'https://github.com/Sushan-Adhikari/semester-labs' },
@@ -635,7 +659,7 @@ export const experienceData = {
       org: 'Ednep Abhiyan',
       orgLink: 'https://ednepabhiyan.com',
       summary:
-        'Designed and built an education platform with Django REST, PostgreSQL, Redis and Next.js, with separate student, teacher, staff and administrator workflows for 450+ users. Built secure video delivery, payment integrations, database integrity controls, automated processing and performance tests.',
+        'Designed and built an education platform with Django REST, PostgreSQL, Redis and Next.js, with separate student, teacher, staff and administrator workflows. It had 450+ users at launch and has more than 1,000 now (December 2026). Built secure video delivery, payment integrations, database integrity controls, automated processing and performance tests.',
     },
     {
       type: 'work',

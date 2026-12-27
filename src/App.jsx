@@ -30,7 +30,7 @@ import ResearchSection from './sections/ResearchSection'
 import StartupsSection from './sections/StartupsSection'
 import TestimonialsSection from './sections/TestimonialsSection'
 
-const contactEmail = contactData.methods.find((method) => method.label === 'Email')?.value
+const emails = contactData.methods.map((method) => method.value).filter((value) => /^\S+@\S+$/.test(value))
 
 function App() {
   const showBackToTop = useBackToTop(300)
@@ -58,7 +58,7 @@ function App() {
         <ContactSection data={contactData} />
       </main>
 
-      <Footer links={navLinks} moreLinks={secondaryLinks} social={contactData.social} email={contactEmail} />
+      <Footer links={navLinks} moreLinks={secondaryLinks} social={contactData.social} emails={emails} />
       <CVChatbot />
 
       <button

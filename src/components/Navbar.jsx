@@ -153,6 +153,7 @@ export default function Navbar({ links, moreLinks = [] }) {
         <div className="nav-container">
           <a href="#home" className="logo" onClick={(event) => onNavClick(event, 'home')}>
             <span className="logo-text">Sushan</span>
+            <span className="logo-nepali" lang="ne" aria-hidden="true">सुशन</span>
           </a>
 
           <div className="nav-links">
@@ -171,6 +172,10 @@ export default function Navbar({ links, moreLinks = [] }) {
           </div>
 
           <div className="nav-actions">
+            {/* The top of the page has this button itself */}
+            <a href="/meet/" className={`nav-meet${active === 'home' ? ' away' : ''}`} tabIndex={active === 'home' ? -1 : undefined} aria-hidden={active === 'home'}>
+              Book a meeting
+            </a>
             <button
               className="theme-toggle"
               aria-label="Toggle theme"
@@ -211,6 +216,7 @@ export default function Navbar({ links, moreLinks = [] }) {
         <div className="mobile-nav-header">
           <a href="#home" className="logo" onClick={(event) => onNavClick(event, 'home')}>
             <span className="logo-text">Sushan</span>
+            <span className="logo-nepali" lang="ne" aria-hidden="true">सुशन</span>
           </a>
           <button className="mobile-nav-close" aria-label="Close menu" onClick={() => setMenuOpen(false)}>
             <i className="fas fa-times"></i>

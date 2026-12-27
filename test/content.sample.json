@@ -3,6 +3,9 @@
     "greeting": "Hello, I am",
     "firstName": "Sushan",
     "lastName": "Adhikari",
+    "nepaliFirstName": "सुशन",
+    "nepaliLastName": "अधिकारी",
+    "nameNote": "In Nepali the verb comes last. Translating across that difference is part of my research.",
     "availability": {
       "available": false,
       "label": "Open to new opportunities"
@@ -1399,9 +1402,9 @@
         "value": "adhikarisushan481@gmail.com"
       },
       {
-        "iconClass": "fas fa-phone",
-        "label": "Phone",
-        "value": "+977 9810538507"
+        "iconClass": "fas fa-graduation-cap",
+        "label": "Work email",
+        "value": "sushan.adhikari@ku.edu.np"
       },
       {
         "iconClass": "fas fa-language",

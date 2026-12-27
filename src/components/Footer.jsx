@@ -1,4 +1,4 @@
-export default function Footer({ links = [], moreLinks = [], social = [], email }) {
+export default function Footer({ links = [], moreLinks = [], social = [], emails = [] }) {
   const year = new Date().getFullYear()
 
   const footerSocial = social.filter((item) => ['LinkedIn', 'GitHub', 'Twitter', 'Medium'].includes(item.label))
@@ -70,18 +70,14 @@ export default function Footer({ links = [], moreLinks = [], social = [], email 
             <div className="footer-section">
               <h4>Contact Info</h4>
               <ul>
-                <li>
-                  <i className="fas fa-envelope"></i>{' '}
-                  <a href={`mailto:${email}`} style={{ color: 'inherit', textDecoration: 'none' }}>
-                    {email}
-                  </a>
-                </li>
-                <li>
-                  <i className="fas fa-phone"></i>{' '}
-                  <a href="tel:+9779810538507" style={{ color: 'inherit', textDecoration: 'none' }}>
-                    +977 9810538507
-                  </a>
-                </li>
+                {emails.map((email) => (
+                  <li key={email}>
+                    <i className="fas fa-envelope"></i>{' '}
+                    <a href={`mailto:${email}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                      {email}
+                    </a>
+                  </li>
+                ))}
                 <li>
                   <i className="fas fa-map-marker-alt"></i> Dhulikhel, Nepal
                 </li>

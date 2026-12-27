@@ -354,15 +354,8 @@ export default function ContactSection({ data }) {
                 <div className="contact-method-info">
                   <h4>{method.label}</h4>
                   <p>
-                    {method.label === 'Email' ? (
+                    {/^\S+@\S+$/.test(method.value) ? (
                       <a href={`mailto:${method.value}`} style={{ color: 'inherit', textDecoration: 'none' }}>
-                        {method.value}
-                      </a>
-                    ) : method.label === 'Phone' ? (
-                      <a
-                        href={`tel:${method.value.replace(/[^+\d]/g, '')}`}
-                        style={{ color: 'inherit', textDecoration: 'none' }}
-                      >
                         {method.value}
                       </a>
                     ) : (

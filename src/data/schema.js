@@ -24,11 +24,14 @@ const project = {
 
 export const SCHEMA = group('', {
   hero: group('Top of the page', {
-    greeting: line('Greeting'),
+    greeting: line('Greeting, only shown without the Nepali name'),
     firstName: line('First name'),
     lastName: line('Last name'),
+    nepaliFirstName: line('First name in Nepali', maybe),
+    nepaliLastName: line('Last name in Nepali', maybe),
+    nameNote: line('Sentence under the name', maybe),
     availability: group('Notice above the greeting', { available: { kind: 'yes', label: 'Show it' }, label: line('Text') }),
-    typewriterTexts: list('Lines that type themselves', 'line', line('')),
+    typewriterTexts: code(), // from the hero before December 2026, kept so that earlier versions can be loaded
     description: text('Introduction'),
     stats: list('Numbers', 'number', group('', { value: line('Number'), label: line('What it counts') })),
     actions: code(),

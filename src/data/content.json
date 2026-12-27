@@ -3,6 +3,9 @@
     "greeting": "Hello, I am",
     "firstName": "Sushan",
     "lastName": "Adhikari",
+    "nepaliFirstName": "सुशन",
+    "nepaliLastName": "अधिकारी",
+    "nameNote": "In Nepali the verb comes last. Translating across that difference is part of my research.",
     "availability": {
       "available": false,
       "label": "Open to new opportunities"
@@ -13,7 +16,7 @@
       "Co-founder, Nurvexa Labs",
       "NLP, RAG and evaluation"
     ],
-    "description": "I work on low-resource NLP, retrieval-augmented generation, and how to tell when a language model's answer can be trusted. I am first author of an ACM ICAIL 2026 paper on Nepali-English legal translation, a teaching assistant at Kathmandu University, and co-founder of Nurvexa Labs, an AI medical-education platform with more than 1,800 registered signups.",
+    "description": "I work on low-resource NLP, retrieval-augmented generation, and how to tell when a language model's answer can be trusted. Author of several research papers, teaching assistant at Kathmandu University, and co-founder of Nurvexa Labs.",
     "stats": [
       {
         "value": "4",
@@ -1399,9 +1402,9 @@
         "value": "adhikarisushan481@gmail.com"
       },
       {
-        "iconClass": "fas fa-phone",
-        "label": "Phone",
-        "value": "+977 9810538507"
+        "iconClass": "fas fa-graduation-cap",
+        "label": "Work email",
+        "value": "sushan.adhikari@ku.edu.np"
       },
       {
         "iconClass": "fas fa-language",

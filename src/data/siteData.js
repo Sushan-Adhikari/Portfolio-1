@@ -26,7 +26,7 @@ export const heroData = {
     "I work on low-resource NLP, retrieval-augmented generation, and how to tell when a language model's answer can be trusted. I am first author of an ACM ICAIL 2026 paper on Nepali-English legal translation, a teaching assistant at Kathmandu University, and co-founder of Nurvexa Labs, an AI medical-education platform with more than 1,800 registered signups.",
   stats: [
     { value: '4', label: 'Peer-reviewed papers' },
-    { value: '300K+', label: 'Users impacted' },
+    { value: '300K+', label: 'Users of the pension platform I worked on' },
     { value: '1,800+', label: 'Nurvexa signups' },
   ],
   actions: [
@@ -280,6 +280,18 @@ export const projectData = {
       links: [
         { label: 'Live demo', href: 'https://sushan-adhikari.github.io/water-ripples/' },
         { label: 'Code', href: 'https://github.com/Sushan-Adhikari/water-ripples' },
+      ],
+    },
+    {
+      title: 'Semester labs',
+      date: '2024 - 2026',
+      description: 'CPU scheduling as a bank queue, memory allocation, and drawings made of Fourier circles. The first two began as operating systems coursework.',
+      tech: ['JavaScript', 'Python'],
+      image: { src: '/img/projects/semester-labs-640.webp', width: 640, height: 400 },
+      alt: 'Turning circles, one on the end of the other, draw a line of mountains',
+      links: [
+        { label: 'Live demo', href: 'https://sushan-adhikari.github.io/semester-labs/' },
+        { label: 'Code', href: 'https://github.com/Sushan-Adhikari/semester-labs' },
       ],
     },
     {

@@ -4,6 +4,7 @@
 .assistant [hidden] { display: none; }
 .assistant button:focus-visible, .assistant a:focus-visible, .assistant input:focus-visible { outline: 3px solid var(--primary-500); outline-offset: 2px; }
 .assistant-window { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 1100; display: flex; flex-direction: column; width: 25rem; height: min(36rem, calc(100dvh - var(--header-height) - 3rem)); border: 1px solid var(--border); border-radius: 0.75rem; background: var(--surface); color: var(--text-primary); box-shadow: 0 12px 40px rgb(0 0 0 / 0.28); overflow: hidden; }
+.assistant-window:focus { outline: 0; }
 .assistant-window header { display: flex; align-items: center; gap: 0.3rem; padding: 0.4rem 0.4rem 0.4rem 1.1rem; border-bottom: 1px solid var(--border); }
 .assistant-window h2 { margin: 0 auto 0 0; font-size: 1rem; font-weight: 700; }
 .assistant-window header button { min-width: 44px; min-height: 44px; padding: 0 0.7rem; border: 0; border-radius: 0.4rem; background: none; color: var(--text-secondary); font: inherit; font-size: 0.9rem; cursor: pointer; }
@@ -41,6 +42,11 @@
   .assistant-open { right: 1rem; bottom: 1rem; width: 52px; height: 52px; padding: 0; justify-content: center; border-radius: 50%; font-size: 1.15rem; }
   .assistant-open span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .assistant-window { inset: auto 0 0; width: auto; height: min(40rem, calc(100dvh - 4rem)); border-width: 1px 0 0; border-radius: 0.9rem 0.9rem 0 0; }
+  .assistant-window.tight { border-radius: 0; }
+  .assistant-window.tight form { padding: 0.6rem 1.1rem; }
+  .assistant-window.tight form small { display: none; }
   .assistant-open.aside { visibility: hidden; }
+  /* nothing may lie over the field somebody is writing in */
+  body:has(form :is(input, textarea):focus) :is(.assistant-open, .back-to-top) { visibility: hidden; }
   .back-to-top { right: 1rem; bottom: 4.8rem; width: 52px; height: 52px; border-radius: 50%; }
 }

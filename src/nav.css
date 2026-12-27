@@ -16,24 +16,35 @@
 .nav-progress span { display: block; height: 100%; background: var(--link); transform: scaleX(0); transform-origin: left; }
 @media (max-width: 768px) { .nav-progress { display: block; } }
 
-/* The menu opens in a circle out of its button. */
-.mobile-nav { --from: calc(100% - 2.6rem) 2.5rem; position: fixed; inset: 0; z-index: 1002; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; background: var(--surface); visibility: hidden; clip-path: circle(0 at var(--from)); transition: clip-path 0.45s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 0.45s; }
+/* The menu opens in a circle out of its button. Every place has both its names, and a line joins the two of the place you are at. */
+.mobile-nav { --from: calc(100% - 2.6rem) 2.5rem; position: fixed; inset: 0; z-index: 1101; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; background: #075985; color: #fff; visibility: hidden; clip-path: circle(0 at var(--from)); transition: clip-path 0.45s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 0.45s; }
 .mobile-nav.show { visibility: visible; clip-path: circle(150vmax at var(--from)); transition-delay: 0s; }
-.mobile-nav-header { display: flex; align-items: center; justify-content: space-between; flex: none; height: var(--header-height); padding: 0 1rem 0 var(--space-6); }
-.mobile-nav-close { width: 48px; height: 48px; border: 0; background: none; color: var(--text-primary); font-size: 1.5rem; cursor: pointer; }
-.mobile-nav-links { display: grid; align-content: start; padding: var(--space-4) var(--space-6); }
-.mobile-nav-link { display: flex; align-items: center; min-height: 48px; color: var(--text-primary); font-size: 1.45rem; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; }
-.mobile-nav-link.active { color: var(--link); }
-.mobile-nav-more { display: flex; gap: var(--space-6); margin-top: auto; padding: var(--space-4) var(--space-6) var(--space-8); }
-.mobile-nav-more a { display: flex; align-items: center; min-height: 48px; color: var(--link); font-weight: 600; text-underline-offset: 0.22em; }
-.mobile-nav a:focus-visible, .mobile-nav button:focus-visible { outline: 2px solid var(--primary-500); outline-offset: 2px; border-radius: 6px; }
+.mobile-nav > * { width: 100%; max-width: 34rem; padding-inline: var(--space-6); }
+.mobile-nav-header { display: flex; align-items: center; justify-content: space-between; flex: none; max-width: none; height: var(--header-height); padding-right: 1rem; }
+.mobile-nav .logo-text, .mobile-nav .logo-nepali { color: #fff; }
+.mobile-nav-close { width: 48px; height: 48px; border: 0; background: none; color: #fff; font-size: 1.5rem; cursor: pointer; }
+.mobile-nav-links { display: grid; align-content: start; padding-block: var(--space-2) var(--space-4); }
+.mobile-nav-link { display: flex; align-items: center; gap: 0.9rem; min-height: 47px; color: #fff; font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; }
+.mobile-nav-link i { flex: 1; height: 2px; background: #7dd3fc; transform: scaleX(0); transform-origin: left; }
+.mobile-nav-link [lang] { color: #bae6fd; font-family: 'Kohinoor Devanagari', 'Noto Sans Devanagari', 'Nirmala UI', Mangal, sans-serif; font-size: 1.05rem; font-weight: 500; letter-spacing: 0; }
+.mobile-nav-link:active i, .mobile-nav-link.active i { transform: none; }
+.mobile-nav.show .mobile-nav-link i { transition: transform 0.35s 0.3s ease-out; }
+.mobile-nav-link:active i { transition-delay: 0s !important; }
+.mobile-nav-link:active [lang], .mobile-nav-link.active [lang] { color: #fff; }
+.mobile-nav-more { display: grid; grid-template-columns: 1.4fr 1fr; gap: 0.75rem; margin-top: auto; padding-top: var(--space-4); }
+.mobile-nav-more a { display: grid; place-items: center; min-height: 50px; border: 1.5px solid #fff; border-radius: 0.5rem; color: #fff; font-weight: 600; text-decoration: none; }
+.mobile-nav-more .first { background: #fff; color: #075985; }
+.mobile-nav-social { display: flex; justify-content: space-between; padding-block: 0.6rem max(0.9rem, env(safe-area-inset-bottom)); }
+.mobile-nav-social a { display: grid; place-items: center; min-width: 44px; height: 44px; color: #e0f2fe; font-size: 1.2rem; text-decoration: none; }
+.mobile-nav a:focus-visible, .mobile-nav button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 6px; }
 
 /* The new colours come in a circle, see inCircle in Navbar.jsx. Nothing else may fade meanwhile. */
 .changing-theme *, .changing-theme *::before, .changing-theme *::after { transition: none !important; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
-@media (prefers-reduced-motion: reduce) { .nav-mark, .nav-link, .mobile-nav { transition: none; } }
+@media (max-height: 760px) { .mobile-nav-link { min-height: 44px; font-size: 1.25rem; } .mobile-nav-header { height: 4rem; } .mobile-nav { --from: calc(100% - 2.6rem) 2rem; } }
+@media (prefers-reduced-motion: reduce) { .nav-mark, .nav-link, .mobile-nav, .mobile-nav.show .mobile-nav-link i { transition: none; } }
 
 /* The logo starts where the text of the page does. */
 .nav-container { max-width: 1200px; }
-@media (max-width: 480px) { .nav-container { padding: 0 var(--space-4); } .mobile-nav-header, .mobile-nav-links, .mobile-nav-more { padding-left: var(--space-4); } }
+@media (max-width: 480px) { .nav-container { padding: 0 var(--space-4); } .mobile-nav > * { padding-inline: var(--space-4); } .mobile-nav-header { padding-right: 0.5rem; } }

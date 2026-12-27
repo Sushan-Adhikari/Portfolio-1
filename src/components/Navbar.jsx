@@ -4,6 +4,12 @@ import { flushSync } from 'react-dom'
 // Some sections have no link of their own in the bar
 const linkFor = (id) => (id === 'education' ? 'experience' : id)
 
+const NEPALI = {
+  home: 'गृहपृष्ठ', about: 'परिचय', research: 'अनुसन्धान', experience: 'अनुभव', portfolio: 'परियोजना', startups: 'स्टार्टअप', achievements: 'सम्मान',
+  leadership: 'नेतृत्व', certifications: 'सीप', testimonials: 'अरूका भनाइ', blogs: 'ब्लग', contact: 'सम्पर्क',
+}
+const MENU = '#075985'
+
 function applyTheme(theme) {
   document.body.setAttribute('data-theme', theme)
   document.body.classList.toggle('light-mode', theme === 'light')
@@ -46,7 +52,7 @@ function getInitialTheme() {
   return getStoredTheme() || getSystemTheme()
 }
 
-export default function Navbar({ links, moreLinks = [] }) {
+export default function Navbar({ links, moreLinks = [], social = [] }) {
   const [active, setActive] = useState('home')
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -102,11 +108,14 @@ export default function Navbar({ links, moreLinks = [] }) {
   useEffect(() => {
     if (!menuOpen) return undefined
     const behind = [...document.querySelectorAll('.main-wrapper, .footer, .desktop-nav')], button = menuButtonRef.current
+    const bar = document.querySelector('meta[name=theme-color]'), barBefore = bar.content
     document.body.style.overflow = 'hidden'
+    bar.content = MENU
     behind.forEach((part) => { part.inert = true })
     closeRef.current.focus({ preventScroll: true })
     return () => {
       document.body.style.overflow = ''
+      bar.content = barBefore
       behind.forEach((part) => { part.inert = false })
       button.focus({ preventScroll: true })
     }
@@ -275,13 +284,20 @@ export default function Navbar({ links, moreLinks = [] }) {
               aria-current={active === link.id ? 'true' : undefined}
               onClick={(event) => onNavClick(event, link.id)}
             >
-              {link.label}
+              <span>{link.label}</span>
+              <i aria-hidden="true"></i>
+              <span lang="ne" aria-hidden="true">{NEPALI[link.id]}</span>
             </a>
           ))}
         </div>
         <div className="mobile-nav-more">
-          <a href="/meet/">Book a meeting</a>
+          <a href="/meet/" className="first">Book a meeting</a>
           <a href="/Sushan_Adhikari_CV.pdf">CV (PDF)</a>
+        </div>
+        <div className="mobile-nav-social">
+          {social.map((item) => (
+            <a key={item.label} href={item.href} aria-label={item.label} target="_blank" rel="noopener noreferrer"><i className={item.iconClass} aria-hidden="true"></i></a>
+          ))}
         </div>
       </div>
     </>

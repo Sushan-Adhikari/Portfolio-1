@@ -8,6 +8,22 @@ import content from '../data/content.json' with { type: 'json' }
 const IDEAS = ['What does Sushan work on?', 'Which papers are peer-reviewed?', 'Which projects can I try here?', 'What did he build at Nurvexa?']
 const FIRST_WORD = 15e3 // milliseconds
 const known = addresses(content)
+const PHONE = '(max-width: 640px)'
+
+/** Keeps the window in the part of the screen that the keyboard leaves free. iPhones lay the keyboard over the page, so CSS alone cannot know. */
+function stayInView(panel) {
+  const view = window.visualViewport, phone = window.matchMedia(PHONE)
+  if (!view) return undefined
+  const place = () => {
+    const free = phone.matches && view.scale < 1.05, tight = view.height < 480, height = Math.min(640, view.height - (tight ? 0 : 64))
+    panel.classList.toggle('tight', free && tight)
+    Object.assign(panel.style, free ? { top: `${view.offsetTop + view.height - height}px`, bottom: 'auto', height: `${height}px` } : { top: '', bottom: '', height: '' })
+  }
+  place()
+  view.addEventListener('resize', place)
+  view.addEventListener('scroll', place)
+  return () => { view.removeEventListener('resize', place); view.removeEventListener('scroll', place) }
+}
 
 /** Asks the server and hands over the answer as it grows. Throws when there is no usable answer. */
 async function askServer(question, before, signal, onText) {
@@ -44,10 +60,12 @@ export default function Assistant({ aside }) {
   const [open, setOpen] = useState(false)
   const [turns, setTurns] = useState([]) // { question, answer, state: 'thinking' | 'writing' | 'done', simple }
   const [input, setInput] = useState('')
-  const running = useRef(null), field = useRef(null), button = useRef(null), log = useRef(null), last = useRef(null)
+  const running = useRef(null), field = useRef(null), button = useRef(null), log = useRef(null), last = useRef(null), panel = useRef(null)
   const busy = turns.length > 0 && turns.at(-1).state !== 'done'
 
-  useEffect(() => { if (open) field.current?.focus({ preventScroll: true }) }, [open])
+  // On a touch screen the keyboard would hide the ideas, so there it waits for a tap on the field
+  useEffect(() => { if (open) (window.matchMedia('(hover: none)').matches ? panel : field).current?.focus({ preventScroll: true }) }, [open])
+  useEffect(() => (open ? stayInView(panel.current) : undefined), [open])
   useEffect(() => () => running.current?.abort(), [])
   // a new question goes to the top of the window, and the answer grows below it
   useEffect(() => { if (last.current && log.current) log.current.scrollTop = last.current.offsetTop - 12 }, [turns.length, open])
@@ -81,7 +99,7 @@ export default function Assistant({ aside }) {
         <span>Ask about my work</span>
       </button>
 
-      <section id="assistant" className="assistant-window" role="dialog" aria-label="Questions about Sushan" hidden={!open} onKeyDown={(e) => { if (e.key === 'Escape') close() }}>
+      <section id="assistant" ref={panel} tabIndex={-1} className="assistant-window" role="dialog" aria-label="Questions about Sushan" hidden={!open} onKeyDown={(e) => { if (e.key === 'Escape') close() }}>
         <header>
           <h2>Ask about my work</h2>
           {turns.length ? <button type="button" onClick={() => { running.current?.abort(); setTurns([]); field.current?.focus() }}>Start again</button> : null}

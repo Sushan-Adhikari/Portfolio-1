@@ -41,7 +41,7 @@ function App() {
         Skip to content
       </a>
 
-      <Navbar links={navLinks} moreLinks={secondaryLinks} />
+      <Navbar links={navLinks} moreLinks={secondaryLinks} social={heroData.socials} />
 
       <main className="main-wrapper" id="main-content" tabIndex={-1}>
         <Hero data={heroData} />

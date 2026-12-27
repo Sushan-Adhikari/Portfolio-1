@@ -356,6 +356,9 @@ aside li + li { border-top: 1px solid var(--line); }
   .out { display: none; }
   .count { position: absolute; top: 3px; left: calc(50% + 5px); min-width: 1.15rem; font-size: 0.7rem; line-height: 1.15rem; }
   .bar-bottom { inset: auto 0 calc(59px + env(safe-area-inset-bottom)); }
+  /* the keyboard needs the room */
+  body:has(:is(textarea, input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file])):focus) :is(nav, .new) { display: none; }
+  body:has(:is(textarea, input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file])):focus) .bar-bottom { bottom: 0; }
   .periods { width: 100%; overflow-x: auto; justify-content: space-between; }
   .periods button { white-space: nowrap; padding: 0 0.7rem; }
   .top { padding: 0 0 1rem; gap: 0.9rem; }

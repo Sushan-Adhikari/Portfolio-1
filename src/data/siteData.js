@@ -744,7 +744,7 @@ export const certificationData = {
     {
       iconClass: 'fas fa-robot',
       title: 'Machine Learning Specialization',
-      issuer: 'Andrew Ng — Stanford / Coursera',
+      issuer: 'Andrew Ng, Stanford and Coursera',
       date: '2026',
       description:
         "Andrew Ng's Machine Learning Specialization: supervised and unsupervised learning, neural networks, and applied ML best practices.",
@@ -762,7 +762,7 @@ export const certificationData = {
       issuer: 'Astronomer',
       date: '2024',
       description:
-        'Astronomer certifications for Apache Airflow 2 — DAG Authoring and Fundamentals — covering pipeline orchestration and workflow design.',
+        'Two Astronomer certifications for Apache Airflow 2: DAG Authoring and Fundamentals.',
       links: [
         {
           label: 'DAG Authoring',
@@ -782,7 +782,7 @@ export const certificationData = {
       issuer: 'DataCamp',
       date: '2025',
       description:
-        'Tracks in Supervised & Unsupervised Learning, AI Fundamentals, PySpark, and SQL — hands-on ML and data tooling.',
+        'Tracks in Supervised & Unsupervised Learning, AI Fundamentals, PySpark and SQL.',
       links: [
         {
           label: 'View Certificates',

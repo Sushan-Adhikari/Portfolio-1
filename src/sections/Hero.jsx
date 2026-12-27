@@ -99,7 +99,7 @@ export default function Hero({ data }) {
               <h1 className="hero-title">
                 <span className="name-first hero-first-name">{data.firstName}</span>
                 <span className="gradient-text">{data.lastName}</span>
-                <span className="sr-only"> — AI/ML Engineer</span>
+                <span className="sr-only">, AI/ML Engineer</span>
               </h1>
 
               <div className="hero-subtitle !items-start md:!items-center">

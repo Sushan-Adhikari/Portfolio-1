@@ -293,7 +293,7 @@ export function buildStrictAnswer(question, knowledgeBase) {
 
   if (navigationTarget) {
     return {
-      answer: `Sure — I have moved you to the ${navigationTarget} section.`,
+      answer: `I have moved you to the ${navigationTarget} section.`,
       citations: ['Portfolio · Navigation'],
       action: { type: 'navigate', targetId: navigationTarget },
     }

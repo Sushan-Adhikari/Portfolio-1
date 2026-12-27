@@ -2,7 +2,7 @@
 
 The source of [sushanadhikari.com.np](https://www.sushanadhikari.com.np), my website. React, Vite and Tailwind, rendered to plain HTML when it is built, so it can be read without JavaScript.
 
-The CV assistant answers questions from the text of the site. It is a small search over `src/data/siteData.js`, not a language model, and sends nothing anywhere.
+The CV assistant answers questions from the text of the site. It is a small search over `src/data/content.json`, not a language model, and sends nothing anywhere.
 
 ## Run it
 
@@ -19,9 +19,9 @@ npm run preview    # serves dist/
 
 | | |
 |---|---|
-| Texts, projects, papers, links | `src/data/siteData.js` |
+| Texts, projects, papers, links | `src/data/content.json`, or the panel at `/stats/#edit`. `src/data/schema.js` says what may be in it |
 | CV | `public/Sushan_Adhikari_CV.pdf` |
-| "Open to work" label | `heroData.availability` in `siteData.js` |
+| "Open to work" label | `hero.availability` in `content.json` |
 | A new icon | use it in the code, run `npm run fa:subset`, commit `public/fa/` |
 | Address of the server | `src/server.json` |
 
@@ -29,6 +29,6 @@ npm run preview    # serves dist/
 
 Two counters run side by side, both without cookies: [GoatCounter](https://www.goatcounter.com), and a small server of my own in [`worker/`](worker). Every link has its own name, such as `project/cosmira/live-demo`, so it is clear which project was opened.
 
-The server also takes the messages of the contact form, after Cloudflare Turnstile has checked that a person sent them. The page `/stats/` shows the visits on a map, the clicks for each project and the messages. It needs a password. [`worker/README.md`](worker/README.md) explains how it works and how to put it online. While `src/server.json` is empty, GoatCounter counts alone and the form sends its mail from the page.
+The server also takes the messages of the contact form, after Cloudflare Turnstile has checked that a person sent them. At `/meet/` people book a video call at a time that is free in my Google Calendar. The panel at `/stats/` needs a password. It shows the visits on a map, the clicks for each project, the messages and the meetings, and it can change the text of the site: a change there becomes a commit here, and goes online like any other. [`worker/README.md`](worker/README.md) explains how it works and how to put it online. While `src/server.json` is empty, GoatCounter counts alone and the form sends its mail from the page.
 
 `npm run build` makes the browser bundle, then a server bundle that `scripts/prerender.mjs` uses once to write the HTML, and a page for wrong addresses. A push to `main` builds and publishes the site.

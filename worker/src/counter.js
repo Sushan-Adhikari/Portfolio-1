@@ -72,6 +72,8 @@ export class Counter {
       'CREATE TABLE IF NOT EXISTS events (visit TEXT NOT NULL, kind TEXT NOT NULL, name TEXT NOT NULL, at INTEGER NOT NULL, times INTEGER NOT NULL, PRIMARY KEY (visit, kind, name)) WITHOUT ROWID',
       'CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, at INTEGER NOT NULL, person TEXT, name TEXT, email TEXT, subject TEXT, body TEXT, place TEXT)',
       'CREATE TABLE IF NOT EXISTS salt (day INTEGER PRIMARY KEY, value TEXT NOT NULL)',
+      'CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)',
+      'CREATE TABLE IF NOT EXISTS booked (at INTEGER NOT NULL, person TEXT NOT NULL)', // only to limit how often somebody can book
     ]) sql.exec(statement)
   }
   all(query, ...values) { return this.sql.exec(query, ...values).toArray() }
@@ -126,6 +128,21 @@ export class Counter {
     return id
   }
   remove(id) { this.sql.exec('DELETE FROM messages WHERE id = ?', id) }
+
+  // ---- meetings ----
+
+  setting(name) { const [r] = this.all('SELECT value FROM settings WHERE name = ?', name); return r ? JSON.parse(r.value) : null }
+  set(name, value) { this.sql.exec('INSERT INTO settings VALUES (?, ?) ON CONFLICT DO UPDATE SET value = excluded.value', name, JSON.stringify(value)) }
+
+  /** Three attempts a day for one person, twenty for everybody. Counts this one. */
+  async mayBook(address) {
+    const now = this.now(), person = await this.person(address, 'booking')
+    this.sql.exec('DELETE FROM booked WHERE at < ?', now - DAY)
+    const [n] = this.all('SELECT COUNT(*) AS everyone, COALESCE(SUM(person = ?), 0) AS mine FROM booked', person)
+    if (n.mine >= 3 || n.everyone >= 20) return false
+    this.sql.exec('INSERT INTO booked VALUES (?, ?)', now, person)
+    return true
+  }
 
   // ---- the panel ----
 

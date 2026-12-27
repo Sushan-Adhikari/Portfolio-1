@@ -9,10 +9,16 @@
     // pages that may use this server, separated by spaces
     "ORIGINS": "https://www.sushanadhikari.com.np https://sushanadhikari.com.np",
     // the EmailJS template of the contact form. These ids are public
-    "EMAILJS": "service_5aezc4f template_cedjp6g 8hPm8pzSoClj_uwHF"
+    "EMAILJS": "service_5aezc4f template_cedjp6g 8hPm8pzSoClj_uwHF",
+    // whose name is on the invitations, and where the text of the site is
+    "OWNER": "Sushan Adhikari",
+    "GITHUB_REPO": "Sushan-Adhikari/Portfolio-1"
   }
   // Secrets, set with `wrangler secret put NAME`:
   //   PANEL_PASSWORD       opens /stats/ on the site
   //   TURNSTILE_SECRET     checks that a message was sent by a person
-  //   EMAILJS_PRIVATE_KEY  optional, lets the server send the mail instead of the page
+  //   GITHUB_TOKEN         lets the panel publish changes of the text (node setup.mjs editor)
+  //   GOOGLE_SCRIPT_URL    where google/Code.gs runs, for meetings and mail (node setup.mjs google)
+  //   GOOGLE_SCRIPT_KEY    the key in that script
+  //   EMAILJS_PRIVATE_KEY  optional, sends the mail when Google is not connected
 }

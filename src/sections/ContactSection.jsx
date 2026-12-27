@@ -81,6 +81,8 @@ export default function ContactSection({ data }) {
   const checkRef = useRef(null)
   const [token, setToken] = useState('')
   const [touched, setTouched] = useState(false)
+  const [canMeet, setCanMeet] = useState(false)
+  const infoRef = useRef(null)
 
   const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID || 'service_5aezc4f'
   const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || 'template_cedjp6g'
@@ -91,6 +93,24 @@ export default function ContactSection({ data }) {
 
   useEffect(() => {
     formStartedAtRef.current = Date.now()
+  }, [])
+
+  // the link to /meet/ is only there while meetings can be booked. The server is asked shortly before it is seen
+  useEffect(() => {
+    if (!SERVER || !infoRef.current || !('IntersectionObserver' in window)) return undefined
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        observer.disconnect()
+        fetch(`${SERVER}/meetings`)
+          .then((reply) => reply.json())
+          .then((answer) => setCanMeet(answer.on === true))
+          .catch(() => {})
+      },
+      { rootMargin: '800px' },
+    )
+    observer.observe(infoRef.current)
+    return () => observer.disconnect()
   }, [])
 
   // the check is only loaded for people who start to write
@@ -325,7 +345,7 @@ export default function ContactSection({ data }) {
     <Section id="contact" title="Contact" intro={<p>{data.lead}</p>}>
       <div className="contact-content">
         <div className="contact-left">
-          <div className="contact-info">
+          <div className="contact-info" ref={infoRef}>
             {data.methods.map((method) => (
               <div className="contact-method" key={method.label}>
                 <div className="contact-icon">
@@ -352,6 +372,21 @@ export default function ContactSection({ data }) {
                 </div>
               </div>
             ))}
+            {canMeet ? (
+              <div className="contact-method">
+                <div className="contact-icon">
+                  <i className="fas fa-calendar-check"></i>
+                </div>
+                <div className="contact-method-info">
+                  <h4>Meeting</h4>
+                  <p>
+                    <a href="/meet/" className="text-link">
+                      Book a video call
+                    </a>
+                  </p>
+                </div>
+              </div>
+            ) : null}
           </div>
 
           <div className="contact-social">

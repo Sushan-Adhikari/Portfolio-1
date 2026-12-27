@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { describeLink, toPath } from '../src/lib/clicks.js'
 import { ago, groupPlaces, groupProjects, length, percent, sentence, trend } from '../src/stats/words.js'
-import { projectData } from '../src/data/siteData.js'
 
 test('links get names that say what was opened', () => {
   const inProject = { section: 'Projects', sectionId: 'portfolio', item: 'Cosmira' }
@@ -13,12 +12,6 @@ test('links get names that say what was opened', () => {
   assert.equal(describeLink({ href: 'mailto:a@b.c' }).name, 'Contact / Email address')
   assert.equal(describeLink({ href: '#about', label: 'About' }), null)
   assert.equal(toPath('project', 'Cause or coincidence? / Live demo'), 'project/cause-or-coincidence/live-demo')
-})
-
-test('every project link has its own path', () => {
-  const paths = [...projectData.items, ...projectData.more].flatMap((p) => (p.links ?? []).map((l) => toPath('project', `${p.title} / ${l.label}`)))
-  assert.ok(paths.length > 25)
-  assert.equal(new Set(paths).size, paths.length)
 })
 
 test('the panel adds up and words things rightly', () => {

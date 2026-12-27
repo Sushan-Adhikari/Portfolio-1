@@ -34,7 +34,7 @@ const walk = (dir) => {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const p = resolve(dir, entry.name)
     if (entry.isDirectory()) walk(p)
-    else if (/\.(jsx?|html)$/.test(entry.name)) files.push(p)
+    else if (/\.(jsx?|json|html)$/.test(entry.name)) files.push(p)
   }
 }
 walk(resolve(root, 'src'))

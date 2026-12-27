@@ -1,27 +1,15 @@
 // Starts the real server on this computer (Cloudflare's own runtime) and uses it the way the site does.
 // Turnstile is asked for real, with the test keys that Cloudflare publishes for this, so it needs the internet.
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { after, before, test } from 'node:test'
+import { start, stopAll } from './start.mjs'
 
 const SITE = 'https://www.sushanadhikari.com.np', PASSWORD = 'only for this test', PASSES = '1x0000000000000000000000000000000AA', FAILS = '2x0000000000000000000000000000000AA'
 const AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.0 Safari/605.1.15'
-const servers = []
-async function start(port, secret) {
-  const folder = mkdtempSync(join(tmpdir(), 'portfolio-')), vars = [`PANEL_PASSWORD:${PASSWORD}`, ...(secret ? [`TURNSTILE_SECRET:${secret}`] : [])]
-  const child = spawn('npx', ['wrangler', 'dev', '--port', String(port), '--ip', '127.0.0.1', '--inspector-port', '0', '--persist-to', folder, ...vars.flatMap((v) => ['--var', v])], { cwd: new URL('..', import.meta.url), env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' }, detached: true })
-  let log = ''; for (const s of [child.stdout, child.stderr]) s.on('data', (d) => { log += d })
-  servers.push({ child, folder })
-  const base = `http://127.0.0.1:${port}`
-  for (let i = 0; i < 160; i++) { try { if ((await fetch(base)).ok) return base } catch { /* not yet */ } await new Promise((r) => setTimeout(r, 250)) }
-  throw new Error(`the server did not start\n${log}`)
-}
 let good, strict, unset
-before(async () => { [good, strict, unset] = await Promise.all([start(8794, PASSES), start(8795, FAILS), start(8796)]) })
-after(async () => { for (const { child, folder } of servers) { await new Promise((done) => { child.on('exit', done); process.kill(-child.pid, 'SIGINT') }); rmSync(folder, { recursive: true, force: true }) } })
+const vars = (secret) => ({ PANEL_PASSWORD: PASSWORD, ...(secret ? { TURNSTILE_SECRET: secret } : {}) })
+before(async () => { [good, strict, unset] = await Promise.all([start(8794, vars(PASSES)), start(8795, vars(FAILS)), start(8796, vars())]) })
+after(stopAll)
 
 const call = async (base, method, path, body, headers = {}) => {
   const r = await fetch(base + path, { method, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body), headers: { Origin: SITE, 'User-Agent': AGENT, ...headers } })

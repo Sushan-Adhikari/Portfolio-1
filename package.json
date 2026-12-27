@@ -11,7 +11,7 @@
     "fa:subset": "node scripts/build-fa-subset.mjs",
     "fonts:self-host": "node scripts/build-fonts.mjs",
     "lint": "eslint .",
-    "test": "node --test test/*.test.mjs worker/test/counter.test.mjs",
+    "test": "node --import ./test/sample-content.mjs --test test/*.test.mjs worker/test/counter.test.mjs worker/test/slots.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

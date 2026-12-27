@@ -151,13 +151,15 @@
 
 /* ---------- About ---------- */
 .moments {
+  --height: 250px; /* at least; a row grows until it is full */
   display: flex;
-  gap: var(--space-3);
+  flex-wrap: wrap;
+  gap: var(--space-6) var(--space-3);
   margin-top: var(--space-10);
 }
 
 .moments li {
-  flex: var(--ratio) 1 0;
+  flex: var(--ratio) 1 calc(var(--ratio) * var(--height));
   min-width: 0;
 }
 
@@ -692,14 +694,9 @@
 }
 
 @media (max-width: 700px) {
-  /* the first photo on its own, the others next to each other */
   .moments {
-    flex-wrap: wrap;
+    --height: 34vw;
     row-gap: var(--space-5);
-  }
-
-  .moments li:first-child {
-    flex-basis: 100%;
   }
 
   .sheet-grid {

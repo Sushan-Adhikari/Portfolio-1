@@ -1,0 +1,39 @@
+/* The bar at the top, the menu on phones, and the change between light and dark. */
+.desktop-nav:not(.scrolled) { background: var(--surface); border-bottom-color: transparent; }
+[data-theme='dark'] .desktop-nav:not(.scrolled) { background: var(--surface); }
+
+/* One line says where you are: it slides to the section and fills while you read it. */
+.nav-links { position: relative; align-self: stretch; }
+.nav-link { position: relative; display: flex; align-items: center; height: 100%; padding: 0 var(--space-3); color: var(--text-secondary); font-size: 0.9rem; font-weight: 500; text-decoration: none; white-space: nowrap; transition: color 0.18s; }
+.nav-link:hover, .nav-link.active { color: var(--text-primary); }
+.nav-link:focus-visible { outline: 2px solid var(--primary-500); outline-offset: -8px; border-radius: 12px; }
+.nav-mark { position: absolute; left: 0; bottom: -1px; width: 1px; height: 3px; transform: translateX(var(--x, 0)) scaleX(var(--w, 0)); transform-origin: left; background: color-mix(in srgb, var(--link) 25%, transparent); pointer-events: none; transition: transform 0.4s cubic-bezier(0.3, 0.9, 0.3, 1), opacity 0.2s; }
+.nav-mark::after { content: ''; position: absolute; inset: 0; background: var(--link); transform: scaleX(var(--read, 0)); transform-origin: left; }
+.nav-mark.away { opacity: 0; }
+
+/* Phones have no links in the bar, so there the line goes along the whole page. */
+.nav-progress { display: none; height: 2px; transform: translateY(1px); }
+.nav-progress span { display: block; height: 100%; background: var(--link); transform: scaleX(0); transform-origin: left; }
+@media (max-width: 768px) { .nav-progress { display: block; } }
+
+/* The menu opens in a circle out of its button. */
+.mobile-nav { --from: calc(100% - 2.6rem) 2.5rem; position: fixed; inset: 0; z-index: 1002; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; background: var(--surface); visibility: hidden; clip-path: circle(0 at var(--from)); transition: clip-path 0.45s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 0.45s; }
+.mobile-nav.show { visibility: visible; clip-path: circle(150vmax at var(--from)); transition-delay: 0s; }
+.mobile-nav-header { display: flex; align-items: center; justify-content: space-between; flex: none; height: var(--header-height); padding: 0 1rem 0 var(--space-6); }
+.mobile-nav-close { width: 48px; height: 48px; border: 0; background: none; color: var(--text-primary); font-size: 1.5rem; cursor: pointer; }
+.mobile-nav-links { display: grid; align-content: start; padding: var(--space-4) var(--space-6); }
+.mobile-nav-link { display: flex; align-items: center; min-height: 48px; color: var(--text-primary); font-size: 1.45rem; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; }
+.mobile-nav-link.active { color: var(--link); }
+.mobile-nav-more { display: flex; gap: var(--space-6); margin-top: auto; padding: var(--space-4) var(--space-6) var(--space-8); }
+.mobile-nav-more a { display: flex; align-items: center; min-height: 48px; color: var(--link); font-weight: 600; text-underline-offset: 0.22em; }
+.mobile-nav a:focus-visible, .mobile-nav button:focus-visible { outline: 2px solid var(--primary-500); outline-offset: 2px; border-radius: 6px; }
+
+/* The new colours come in a circle, see inCircle in Navbar.jsx. Nothing else may fade meanwhile. */
+.changing-theme *, .changing-theme *::before, .changing-theme *::after { transition: none !important; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+@media (prefers-reduced-motion: reduce) { .nav-mark, .nav-link, .mobile-nav { transition: none; } }
+
+/* The logo starts where the text of the page does. */
+.nav-container { max-width: 1200px; }
+@media (max-width: 480px) { .nav-container { padding: 0 var(--space-4); } .mobile-nav-header, .mobile-nav-links, .mobile-nav-more { padding-left: var(--space-4); } }

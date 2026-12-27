@@ -12,7 +12,7 @@ export default function AboutSection({ data }) {
       {data.photos?.length ? (
         <ul className="moments">
           {data.photos.map(({ title, date, alt, image }) => (
-            // the share of the row follows the proportions, so that all photos are equally tall
+            // the share of a row follows the proportions, so that all photos in it are equally tall
             <li key={title} style={{ '--ratio': image.width / image.height }}>
               <figure>
                 <img src={image.src} width={image.width} height={image.height} alt={alt} loading="lazy" decoding="async" />

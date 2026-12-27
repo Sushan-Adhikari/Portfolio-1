@@ -15,7 +15,7 @@
       content="Sushan Adhikari, www.sushanadhikari.com.np, AI ML researcher Nepal, NLP researcher, low-resource NLP, Nepali-English legal translation, retrieval-augmented generation, language model evaluation, Kathmandu University"
     />
     <meta name="author" content="Sushan Adhikari" />
-    <meta name="theme-color" content="#0ea5e9" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
     <meta name="googlebot" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
 
@@ -301,6 +301,7 @@
                 : 'light'
           document.body.setAttribute('data-theme', theme)
           document.body.classList.toggle('light-mode', theme === 'light')
+          document.querySelector('meta[name=theme-color]').content = theme === 'dark' ? '#18181b' : '#ffffff'
         } catch (e) {}
       })()
     </script>

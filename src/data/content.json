@@ -131,6 +131,16 @@
         }
       },
       {
+        "title": "By the sea, during my exchange semester at IIT Palakkad",
+        "date": "Spring 2025",
+        "alt": "Sushan on a beach with waves behind and the remains of an old pier",
+        "image": {
+          "src": "/img/photos/sea-2025.webp",
+          "width": 960,
+          "height": 800
+        }
+      },
+      {
         "title": "Convocation day at Kathmandu University",
         "date": "July 2026",
         "alt": "Sushan in a graduation gown and cap, holding the degree folder and flowers",
@@ -138,6 +148,16 @@
           "src": "/img/photos/convocation-2026.webp",
           "width": 720,
           "height": 892
+        }
+      },
+      {
+        "title": "With my mother on the same day",
+        "date": "July 2026",
+        "alt": "Sushan in the graduation gown and Sushan's mother in a red sari, holding the degree folder together",
+        "image": {
+          "src": "/img/photos/with-mother-2026.webp",
+          "width": 720,
+          "height": 910
         }
       }
     ],

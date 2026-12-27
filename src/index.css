@@ -1,6 +1,7 @@
 @import './legacy.css';
 @import './sheet.css';
 @import './hero.css';
+@import './nav.css';
 @import './assistant.css';
 
 @tailwind base;

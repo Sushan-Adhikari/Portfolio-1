@@ -1,19 +1,31 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 
-const iconById = {
-  home: 'fas fa-home',
-  about: 'fas fa-user',
-  portfolio: 'fas fa-code',
-  research: 'fas fa-flask',
-  experience: 'fas fa-briefcase',
-  startups: 'fas fa-rocket',
-  certifications: 'fas fa-certificate',
-  achievements: 'fas fa-trophy',
-  leadership: 'fas fa-heart',
-  testimonials: 'fas fa-comments',
-  blogs: 'far fa-newspaper',
-  contact: 'fas fa-envelope-open',
+// Some sections have no link of their own in the bar
+const linkFor = (id) => (id === 'education' ? 'experience' : id)
+
+function applyTheme(theme) {
+  document.body.setAttribute('data-theme', theme)
+  document.body.classList.toggle('light-mode', theme === 'light')
+  document.querySelector('meta[name=theme-color]').content = theme === 'dark' ? '#18181b' : '#ffffff'
 }
+
+/** Runs `change`, and shows the new colours in a circle that grows out of `button`. */
+function inCircle(button, change) {
+  if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return change()
+  const root = document.documentElement, box = button.getBoundingClientRect(), x = box.left + box.width / 2, y = box.top + box.height / 2
+  const far = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
+  root.classList.add('changing-theme')
+  const transition = document.startViewTransition(change)
+  transition.ready.then(() => root.animate(
+    { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
+    { duration: 600, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' },
+  )).catch(() => {}) // it was skipped, for example by a second click. The colours are right anyway
+  transition.finished.finally(() => root.classList.remove('changing-theme'))
+}
+
+// The prerendered page has no layout to measure
+const useMeasure = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 function getStoredTheme() {
   if (typeof window === 'undefined') return null
@@ -42,6 +54,10 @@ export default function Navbar({ links, moreLinks = [] }) {
   const [useSystemTheme, setUseSystemTheme] = useState(() => getStoredTheme() === null)
   const progressRef = useRef(null)
   const rafRef = useRef(null)
+  const linksRef = useRef(null)
+  const markRef = useRef(null)
+  const menuButtonRef = useRef(null)
+  const closeRef = useRef(null)
 
   const mobileLinks = useMemo(
     () => [
@@ -53,9 +69,23 @@ export default function Navbar({ links, moreLinks = [] }) {
   )
 
   useEffect(() => {
-    document.body.setAttribute('data-theme', theme)
-    document.body.classList.toggle('light-mode', theme === 'light')
+    applyTheme(theme)
   }, [theme])
+
+  // The line under the links goes to the section that is being read
+  useMeasure(() => {
+    const place = () => {
+      const link = linksRef.current.querySelector(`[data-id="${linkFor(active)}"]`), mark = markRef.current
+      mark.classList.toggle('away', !link)
+      if (!link) return
+      mark.style.setProperty('--x', `${link.offsetLeft}px`)
+      mark.style.setProperty('--w', link.offsetWidth)
+    }
+    place()
+    const watch = new ResizeObserver(place) // other fonts and other window sizes
+    watch.observe(linksRef.current)
+    return () => watch.disconnect()
+  }, [active])
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
@@ -70,9 +100,15 @@ export default function Navbar({ links, moreLinks = [] }) {
   }, [useSystemTheme])
 
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : ''
+    if (!menuOpen) return undefined
+    const behind = [...document.querySelectorAll('.main-wrapper, .footer, .desktop-nav')], button = menuButtonRef.current
+    document.body.style.overflow = 'hidden'
+    behind.forEach((part) => { part.inert = true })
+    closeRef.current.focus({ preventScroll: true })
     return () => {
       document.body.style.overflow = ''
+      behind.forEach((part) => { part.inert = false })
+      button.focus({ preventScroll: true })
     }
   }, [menuOpen])
 
@@ -87,16 +123,18 @@ export default function Navbar({ links, moreLinks = [] }) {
         progressRef.current.style.transform = `scaleX(${progress})`
       }
 
-      let current = 'home'
+      let current = 'home', read = 0
       const marker = scrollY + 200
       document.querySelectorAll('.section').forEach((section) => {
         const top = section.offsetTop
         const height = section.offsetHeight
         if (marker >= top && marker < top + height) {
           current = section.getAttribute('id') || current
+          read = (marker - top) / (Math.min(top + height, scrollable + 200) - top) // the last one ends where the page does
         }
       })
 
+      markRef.current?.style.setProperty('--read', Math.min(1, Math.max(0, read)).toFixed(3))
       setActive((previous) => (previous === current ? previous : current))
       rafRef.current = null
     }
@@ -156,12 +194,12 @@ export default function Navbar({ links, moreLinks = [] }) {
             <span className="logo-nepali" lang="ne" aria-hidden="true">सुशन</span>
           </a>
 
-          <div className="nav-links">
+          <div className="nav-links" ref={linksRef}>
             {links.map((link) => (
               <a
                 key={link.id}
                 href={`#${link.id}`}
-                className={`nav-link${active === link.id ? ' active' : ''}`}
+                className={`nav-link${linkFor(active) === link.id ? ' active' : ''}`}
                 data-id={link.id}
                 aria-current={active === link.id ? 'true' : undefined}
                 onClick={(event) => onNavClick(event, link.id)}
@@ -169,6 +207,7 @@ export default function Navbar({ links, moreLinks = [] }) {
                 {link.label}
               </a>
             ))}
+            <span className="nav-mark away" ref={markRef} aria-hidden="true"></span>
           </div>
 
           <div className="nav-actions">
@@ -179,10 +218,12 @@ export default function Navbar({ links, moreLinks = [] }) {
             <button
               className="theme-toggle"
               aria-label="Toggle theme"
-              onClick={() => {
+              onClick={(event) => {
                 const next = theme === 'light' ? 'dark' : 'light'
-                setUseSystemTheme(false)
-                setTheme(next)
+                inCircle(event.currentTarget, () => {
+                  flushSync(() => { setUseSystemTheme(false); setTheme(next) })
+                  applyTheme(next)
+                })
                 try {
                   window.localStorage.setItem('theme', next)
                 } catch {
@@ -197,8 +238,10 @@ export default function Navbar({ links, moreLinks = [] }) {
             </button>
             <button
               className={`mobile-menu-btn${menuOpen ? ' active' : ''}`}
-              aria-label="Toggle mobile menu"
-              onClick={() => setMenuOpen((value) => !value)}
+              aria-label="Open menu"
+              aria-expanded={menuOpen}
+              ref={menuButtonRef}
+              onClick={() => setMenuOpen(true)}
             >
               <span></span>
               <span></span>
@@ -211,14 +254,13 @@ export default function Navbar({ links, moreLinks = [] }) {
         </div>
       </nav>
 
-      <div className={`mobile-nav-overlay${menuOpen ? ' show' : ''}`} onClick={() => setMenuOpen(false)}></div>
-      <div className={`mobile-nav${menuOpen ? ' show' : ''}`}>
+      <div className={`mobile-nav${menuOpen ? ' show' : ''}`} role="dialog" aria-modal="true" aria-label="Menu">
         <div className="mobile-nav-header">
           <a href="#home" className="logo" onClick={(event) => onNavClick(event, 'home')}>
             <span className="logo-text">Sushan</span>
             <span className="logo-nepali" lang="ne" aria-hidden="true">सुशन</span>
           </a>
-          <button className="mobile-nav-close" aria-label="Close menu" onClick={() => setMenuOpen(false)}>
+          <button className="mobile-nav-close" aria-label="Close menu" ref={closeRef} onClick={() => setMenuOpen(false)}>
             <i className="fas fa-times"></i>
           </button>
         </div>
@@ -233,10 +275,13 @@ export default function Navbar({ links, moreLinks = [] }) {
               aria-current={active === link.id ? 'true' : undefined}
               onClick={(event) => onNavClick(event, link.id)}
             >
-              <i className={iconById[link.id] || 'fas fa-link'}></i>
-              <span>{link.label}</span>
+              {link.label}
             </a>
           ))}
+        </div>
+        <div className="mobile-nav-more">
+          <a href="/meet/">Book a meeting</a>
+          <a href="/Sushan_Adhikari_CV.pdf">CV (PDF)</a>
         </div>
       </div>
     </>

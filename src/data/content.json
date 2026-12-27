@@ -696,6 +696,10 @@
             "href": "https://sushan-adhikari.github.io/liveness-detection/"
           },
           {
+            "label": "How it works",
+            "href": "https://sushan-adhikari.github.io/liveness-detection/#/how"
+          },
+          {
             "label": "Code",
             "href": "https://github.com/Sushan-Adhikari/liveness-detection"
           }
@@ -721,6 +725,10 @@
           {
             "label": "Live demo",
             "href": "https://sushan-adhikari.github.io/Compiler-for-Custom-Language/"
+          },
+          {
+            "label": "How it works",
+            "href": "https://sushan-adhikari.github.io/Compiler-for-Custom-Language/how.html"
           },
           {
             "label": "Code",
@@ -749,6 +757,10 @@
             "href": "https://sushan-adhikari.github.io/Agni-Netra/"
           },
           {
+            "label": "How it works",
+            "href": "https://sushan-adhikari.github.io/Agni-Netra/how.html"
+          },
+          {
             "label": "Code",
             "href": "https://github.com/Sushan-Adhikari/Agni-Netra"
           }
@@ -772,6 +784,10 @@
           {
             "label": "Live demo",
             "href": "https://sushan-adhikari.github.io/claimguard/"
+          },
+          {
+            "label": "How it works",
+            "href": "https://sushan-adhikari.github.io/claimguard/how.html"
           },
           {
             "label": "Code",
@@ -822,6 +838,10 @@
             "href": "https://sushan-adhikari.github.io/Cosmira/"
           },
           {
+            "label": "How it works",
+            "href": "https://sushan-adhikari.github.io/Cosmira/how/"
+          },
+          {
             "label": "Code",
             "href": "https://github.com/Sushan-Adhikari/Cosmira"
           },
@@ -834,7 +854,7 @@
       {
         "title": "MastiskaTrack",
         "date": "2023",
-        "description": "A private self-check for signs of depression (PHQ-9), with a sheet for the doctor and helplines in Nepal. The team version from 2023 won the AI Crusade Health Track.",
+        "description": "A private self-check for signs of depression (PHQ-9), and a search by meaning in health texts, with helplines in Nepal. The team version from 2023 won the AI Crusade Health Track.",
         "tech": [
           "JavaScript",
           "PHQ-9"
@@ -849,6 +869,10 @@
           {
             "label": "Live demo",
             "href": "https://sushan-adhikari.github.io/MastiskaTrack/"
+          },
+          {
+            "label": "How it works",
+            "href": "https://sushan-adhikari.github.io/MastiskaTrack/#how"
           },
           {
             "label": "Code",
@@ -875,6 +899,10 @@
           {
             "label": "Live demo",
             "href": "https://sushan-adhikari.github.io/yourinternetcompanion_frontend/"
+          },
+          {
+            "label": "How it works",
+            "href": "https://sushan-adhikari.github.io/yourinternetcompanion_frontend/#/how"
           },
           {
             "label": "Code",
@@ -907,6 +935,10 @@
             "href": "https://sushan-adhikari.github.io/CrowdFunding-Blockchain/"
           },
           {
+            "label": "How it works",
+            "href": "https://sushan-adhikari.github.io/CrowdFunding-Blockchain/#/how-it-works"
+          },
+          {
             "label": "Code",
             "href": "https://github.com/Sushan-Adhikari/CrowdFunding-Blockchain"
           }
@@ -929,6 +961,10 @@
           {
             "label": "Live demo",
             "href": "https://meeting-suite-three.vercel.app"
+          },
+          {
+            "label": "How it works",
+            "href": "https://meeting-suite-three.vercel.app/#how"
           },
           {
             "label": "Code",
@@ -954,6 +990,10 @@
           {
             "label": "Live demo",
             "href": "https://sightread-nine.vercel.app"
+          },
+          {
+            "label": "How it works",
+            "href": "https://sightread-nine.vercel.app/#how"
           }
         ]
       },
@@ -976,6 +1016,10 @@
           {
             "label": "Live demo",
             "href": "https://sushan-adhikari.github.io/cause-or-coincidence/"
+          },
+          {
+            "label": "How it works",
+            "href": "https://sushan-adhikari.github.io/cause-or-coincidence/how.html"
           },
           {
             "label": "Code",
@@ -1003,6 +1047,10 @@
             "href": "https://sushan-adhikari.github.io/fourier/"
           },
           {
+            "label": "How it works",
+            "href": "https://sushan-adhikari.github.io/fourier/#idea"
+          },
+          {
             "label": "Code",
             "href": "https://github.com/Sushan-Adhikari/fourier"
           }
@@ -1026,6 +1074,10 @@
           {
             "label": "Live demo",
             "href": "https://sushan-adhikari.github.io/water-ripples/"
+          },
+          {
+            "label": "How it works",
+            "href": "https://sushan-adhikari.github.io/water-ripples/how.html"
           },
           {
             "label": "Code",
@@ -1053,6 +1105,10 @@
             "href": "https://sushan-adhikari.github.io/semester-labs/"
           },
           {
+            "label": "How it works",
+            "href": "https://sushan-adhikari.github.io/semester-labs/notes.html"
+          },
+          {
             "label": "Code",
             "href": "https://github.com/Sushan-Adhikari/semester-labs"
           }
@@ -1076,6 +1132,10 @@
           {
             "label": "Live demo",
             "href": "https://sushan-adhikari.github.io/Vaccine_Registration_System/"
+          },
+          {
+            "label": "How it works",
+            "href": "https://sushan-adhikari.github.io/Vaccine_Registration_System/#how"
           },
           {
             "label": "Code",

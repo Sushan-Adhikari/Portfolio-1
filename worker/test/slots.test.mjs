@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { fromEntry } from '../src/events.js'
-import { freeStarts, local, moment, offers, readEntry, readRequest, readSettings, starts, upgrade, USUAL, without } from '../src/slots.js'
+import { atNight, freeStarts, local, moment, offers, readEntry, readRequest, readSettings, starts, upgrade, USUAL, without } from '../src/slots.js'
 import { declined, remember, reminders } from '../src/watch.js'
 
 const utc = (s) => Date.parse(`${s}Z`), none = { busy: [], booked: [] }
@@ -76,6 +76,17 @@ test('settings are checked, and older ones still work', () => {
   assert.match(readSettings({ ...USUAL, off: ['soon'] }), /not a date/)
   assert.match(readSettings(null), /read/)
   assert.deepEqual([extra, remind.meetings > 0, place.length > 0], [[], true, true])
+})
+
+test('nobody books in their own night, and in person the clock of the owner counts', () => {
+  const two = moment('2027-01-05', '02:00', 'Asia/Kathmandu') // 15:15 the day before in New York
+  const night = (how, zone, at = two) => atNight(at, how, zone, 'Asia/Kathmandu')
+  assert.deepEqual([night('online', 'Asia/Kathmandu'), night('online', 'Asia/Kolkata'), night('online', 'America/New_York'), night('person', 'America/New_York')], [true, true, false, true])
+  assert.equal(night('online', 'Asia/Kathmandu', moment('2027-01-05', '06:00', 'Asia/Kathmandu')), false)
+  const wish = { type: 'career-advice', how: 'online', start: two, length: 30, name: 'Asha', email: 'a@example.com', zone: 'Asia/Kathmandu' }
+  assert.match(readRequest(wish, USUAL, NOW), /night/)
+  assert.equal(readRequest({ ...wish, zone: 'America/New_York' }, USUAL, NOW).start, two)
+  assert.equal(readRequest(wish, { ...USUAL, night: false }, NOW).start, two)
 })
 
 test('requests are checked', () => {

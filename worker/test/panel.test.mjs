@@ -25,7 +25,7 @@ const call = async (method, path, body, { panel = false, at = base, headers = {}
   return { status: r.status, body: await r.json() }
 }
 const owner = { panel: true }, always = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((d) => [d, [['10:00', '18:00', 'both']]]))
-const guest = { type: 'project-supervision', how: 'online', length: 30, name: 'Asha', email: 'asha@example.com', others: [], detail: 'Crop prices', note: '', zone: 'Europe/Berlin', token: 'XXXX.DUMMY.TOKEN.XXXX' }
+const guest = { type: 'project-supervision', how: 'online', length: 30, name: 'Asha', email: 'asha@example.com', others: [], detail: 'Crop prices', note: '', zone: 'Asia/Dubai', token: 'XXXX.DUMMY.TOKEN.XXXX' }
 const times = async (kind = 'online 30', path = '/times') => (await call('GET', path)).body.times[kind]
 const until = async (what) => { for (let i = 0; i < 80; i++) { const v = what(); if (v) return v; await new Promise((r) => setTimeout(r, 200)) } throw new Error(`waited in vain for ${what}`) }
 const ZONE = 'Asia/Kathmandu', inDays = (n) => nextDate(local(Date.now(), ZONE)[0], n)
@@ -62,7 +62,7 @@ test('a team books a free time: all are invited, the note is only for the owner,
   assert.ok(!now.free.includes(start) && now.taken.includes(start) && now.free.includes(next))
   assert.equal((await call('POST', '/meetings', { ...guest, start })).status, 409)
   const { entries } = (await call('GET', '/schedule', undefined, owner)).body
-  assert.deepEqual(entries.map((m) => [m.kind, m.data.name, m.data.note, m.data.zone]), [['meeting', 'Asha', 'We are stuck with the data.', 'Europe/Berlin']])
+  assert.deepEqual(entries.map((m) => [m.kind, m.data.name, m.data.note, m.data.zone]), [['meeting', 'Asha', 'We are stuck with the data.', 'Asia/Dubai']])
 })
 
 test('the owner sees the whole calendar, visitors only free and busy', async () => {

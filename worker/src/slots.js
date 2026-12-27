@@ -14,6 +14,7 @@ export const USUAL = {
   ahead: 28, // days that are shown
   gap: 10, // free minutes before and after everything else in the calendar
   most: 3, // meetings on one day
+  night: true, // nobody is offered a time in their own night, so hours after midnight are for people far away
   note: '',
   place: 'Department of Computer Science and Engineering, Kathmandu University, Dhulikhel', // for meetings in person
   // way: "book" is fixed at once, "ask" waits for the owner's yes, and with "propose" the visitor names the time and place
@@ -104,7 +105,7 @@ export function readSettings(b) {
   const place = line(b.place, 200), remind = { meetings: b.remind?.meetings, others: b.remind?.others }
   if (!whole(remind.meetings, 0, 1440) || !whole(remind.others, 0, 1440)) return 'A reminder can come up to 1440 minutes before.'
   if (!place && ([...Object.values(week).flat().map((s) => s[2]), ...extra.map((e) => e.how)].some((h) => h !== 'online'))) return 'Please say where people meet you in person.'
-  return { on: b.on === true, zone: b.zone, week, extra, off, notice: b.notice, ahead: b.ahead, gap: b.gap, most: b.most, note: lines(b.note, 400), place, types, remind }
+  return { on: b.on === true, zone: b.zone, week, extra, off, notice: b.notice, ahead: b.ahead, gap: b.gap, most: b.most, night: b.night !== false, note: lines(b.note, 400), place, types, remind }
 }
 
 const fits = (span, how) => span === 'both' || span === how
@@ -139,6 +140,8 @@ export function starts(settings, { busy, booked = [] }, { length, how = 'online'
   const sorted = (set) => [...set].sort((a, b) => a - b)
   return { free: sorted(free), taken: sorted(taken).filter((t) => !free.has(t)) }
 }
+/** Whether `at` is between midnight and six for a visitor. In person, the owner's clock counts. */
+export const atNight = (at, how, zone, home) => local(at, how === 'person' ? home : zone)[1] < '06:00'
 export const freeStarts = (...all) => starts(...all).free
 
 /** Cuts [from, to] out of busy times, so that a meeting is not in its own way when it is moved. */
@@ -168,6 +171,7 @@ export function readRequest(b, settings, now) {
   } else {
     if (kind.how !== 'both' && kind.how !== r.how) return 'Please choose online or in person.'
     if (!Number.isSafeInteger(r.start) || !kind.lengths.includes(r.length)) return 'Please choose a time.'
+    if (settings.night && atNight(r.start, r.how, r.zone, settings.zone)) return 'It is night then. Please choose another time.'
     if (r.how === 'person') r.place = settings.place
   }
   if (r.name.length < 2) return 'Please write your name.'

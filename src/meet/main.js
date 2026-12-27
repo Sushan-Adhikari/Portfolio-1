@@ -1,6 +1,7 @@
 // The page at /meet/: free times from the server, in the visitor's time zone, and a short form.
 import '../fonts.css'
 import './style.css'
+import { atNight } from '../../worker/src/slots.js'
 import { SERVER, TURNSTILE_SITE_KEY } from '../config.js'
 import { initAnalytics, track } from '../lib/analytics.js'
 import { make, twice } from '../lib/dom.js'
@@ -30,7 +31,10 @@ const failed = (e, again) => page('That did not work', make('p', { attributes: {
 // ---- choosing ----
 
 const NONE = { free: [], taken: [] }
-const now = () => offer.times[`${how} ${length}`] ?? NONE
+const now = () => {
+  const all = offer.times[`${how} ${length}`] ?? NONE, day = (list) => (offer.night ? list.filter((t) => !atNight(t, how, zone, offer.zone)) : list)
+  return { free: day(all.free), taken: day(all.taken) }
+}
 const refresh = async () => { offer = await ask(`/times?for=${encodeURIComponent(search.get('for') ?? '')}`) }
 
 async function load() {

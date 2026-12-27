@@ -40,16 +40,18 @@ function parts(s, saved, connected) {
 
   const on = make('input', { type: 'checkbox', checked: s.on, disabled: !connected }); on.onchange = () => { s.on = on.checked }
 
+  const protect = make('input', { type: 'checkbox', checked: s.night }); protect.onchange = () => { s.night = protect.checked; checkNight() }
+
   const links = () => [['Everything', '', 'Your free times, and all kinds of meetings to choose from'], ...saved.types.map((t) => [t.name, `?for=${t.id}`, t.listed ? '' : 'Only people with this link see it'])].map(([name, query, about]) => {
     const url = SITE + query, copy = button('Copy', async () => { await navigator.clipboard.writeText(url); copy.textContent = 'Copied'; setTimeout(() => { copy.textContent = 'Copy' }, 2000) }, 'second', `Copy the link for ${name}`)
     return make('li', {}, make('div', {}, make('b', {}, name), about ? make('p', { className: 'read' }, about) : null, make('a', { href: `/meet/${query}`, target: '_blank' }, url.replace('https://www.', ''))), make('div', { className: 'do' }, copy, navigator.share ? button('Send', () => navigator.share({ title: 'Book a time with Sushan', url }).catch(() => {}), 'second', `Send the link for ${name}`) : null))
   })
 
-  // "12:01 AM" is easily chosen when noon is meant
+  // hours after midnight are for people far away, but "12:00 AM" is also easily chosen when noon is meant
   const night = make('p', { className: 'night', attributes: { role: 'status' } })
   const checkNight = () => {
     const at = DAYS.filter(([d]) => s.week[d]?.some(([a, b]) => a < '06:00' || (b && b <= '06:00'))).map(([, name]) => name)
-    night.textContent = at.length ? `People can book in the night on ${at.join(', ')} (before 6 in the morning). If that is not meant, look at AM and PM again.` : ''
+    night.textContent = !at.length ? '' : s.night ? `Before 6 in the morning on ${at.join(', ')}: only offered online, to people for whom it is not night then.` : `People can book in the night on ${at.join(', ')} (before 6 in the morning).`
   }
   const week = make('ul', { className: 'week' }); week.addEventListener('input', checkNight)
   const drawWeek = () => { checkNight(); week.replaceChildren(...DAYS.map(([d, name]) => {
@@ -92,7 +94,7 @@ function parts(s, saved, connected) {
     part('Only on one date', 'More hours on a single day, also on a day off.', extra, button('Add hours', () => { s.extra.push({ date: '', from: '10:00', to: '12:00', how: 'both' }); drawExtra() }, 'second')),
     part('Days off', 'No meetings on these dates.', off, make('div', { className: 'row' }, make('label', { htmlFor: 'm-off' }, 'Add a date'), date)),
     part('Kinds of meetings', 'People choose one of these first.', types, button('Add a kind', () => { s.types.push({ id: '', name: '', about: '', question: '', lengths: [30], how: 'both', way: 'book', listed: true }); drawTypes(s.types.length - 1); types.lastChild.querySelector('input').focus() }, 'second')),
-    part('Rules', null, row('Book at the latest', number(s, 'notice', 1, 336), 'hours before'), row('Book at the earliest', number(s, 'ahead', 1, 60), 'days before'), row('Free time around other things', number(s, 'gap', 0, 120), 'minutes'), row('At most', number(s, 'most', 1, 20), 'meetings a day'), row('Time zone', zone)),
+    part('Rules', null, row('Book at the latest', number(s, 'notice', 1, 336), 'hours before'), row('Book at the earliest', number(s, 'ahead', 1, 60), 'days before'), row('Free time around other things', number(s, 'gap', 0, 120), 'minutes'), row('At most', number(s, 'most', 1, 20), 'meetings a day'), row('Time zone', zone), make('label', { className: 'mine' }, protect, 'Nobody can book in their own night (midnight to 6)')),
     part('Reminders on your phone', '0 means never. Switch notifications on under App.', row('Before a meeting', Object.assign(number(s.remind, 'meetings', 0, 1440)), 'minutes'), row('Before a class or duty', number(s.remind, 'others', 0, 1440), 'minutes')),
     part('Words on the page', null, text(s, 'place', 'Where people meet you in person', { maxLength: 200 }), text(s, 'note', 'Text at the top of the page (can be empty)', { rows: 2, maxLength: 400, placeholder: 'With me, Sushan. Choose what it is about, pick a free time, and Google sends you an invitation.' }, 'textarea')),
   ]

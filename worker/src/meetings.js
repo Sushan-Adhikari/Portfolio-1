@@ -22,7 +22,7 @@ export async function meetings(request, url, path, env, book, origin, read, late
     if (calendar.error) return quiet()
     const now = Date.now(), times = {}
     for (const t of types) if (t.way !== 'propose') for (const how of t.how) for (const length of t.lengths) times[`${how} ${length}`] ??= starts(settings, calendar, { length, how }, now)
-    return json({ on, zone: settings.zone, note: settings.note, place: ways.includes('person') ? settings.place : '', types, times })
+    return json({ on, zone: settings.zone, night: settings.night, note: settings.note, place: ways.includes('person') ? settings.place : '', types, times })
   }
 
   if (path === 'POST /meetings') {

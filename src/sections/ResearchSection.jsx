@@ -10,6 +10,8 @@ function PaperFigure({ figure, title }) {
       <a
         href={figure.href}
         className={`paper-frame${figure.fit ? ` is-${figure.fit}` : ''}`}
+        data-track={title}
+        data-label="Picture"
         target="_blank"
         rel="noopener noreferrer"
       >

@@ -95,6 +95,10 @@ export default function Footer({ links = [], moreLinks = [], social = [], email 
             © <span suppressHydrationWarning>{year}</span> Sushan Adhikari. Crafted with{' '}
             <span className="heart">❤️</span> and focus.
           </p>
+          <p className="footer-note">
+            Visits are counted without cookies: the links used, the browser, and roughly which city. Your network address is not
+            kept.
+          </p>
         </div>
       </div>
     </footer>

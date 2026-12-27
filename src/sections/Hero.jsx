@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { track } from '../lib/analytics'
 import HeroCanvas from '../components/HeroCanvas'
 
 export default function Hero({ data }) {
@@ -140,7 +139,6 @@ export default function Hero({ data }) {
                     target={primaryAction?.external ? '_blank' : undefined}
                     rel={primaryAction?.external ? 'noopener noreferrer' : undefined}
                     title="View CV"
-                    onClick={() => track('cv-view', { title: 'CV viewed' })}
                   >
                     <span>{primaryAction?.label || 'View CV'}</span>
                   </a>
@@ -159,7 +157,6 @@ export default function Hero({ data }) {
                         download={data.helperDownload.download ? 'Sushan_Adhikari_CV.pdf' : undefined}
                         aria-label={data.helperDownload.label}
                         title={data.helperDownload.label}
-                        onClick={() => track('cv-download', { title: 'CV downloaded' })}
                       >
                         <i className={data.helperDownload.iconClass}></i>
                       </a>

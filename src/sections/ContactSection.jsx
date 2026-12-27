@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import Section from '../components/Section'
+import { SERVER, TURNSTILE_SITE_KEY } from '../config'
 import { track } from '../lib/analytics'
+import { showCheck } from '../lib/turnstile'
+
+// With a server, it checks and keeps every message. Without one, the page sends the mail itself.
+const CHECKED = Boolean(SERVER && TURNSTILE_SITE_KEY)
 
 const RATE_LIMIT_STORAGE_KEY = 'contact-form-rate-v1'
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000
@@ -72,16 +77,46 @@ export default function ContactSection({ data }) {
   const [humanInteracted, setHumanInteracted] = useState(false)
   const formRef = useRef(null)
   const formStartedAtRef = useRef(0)
+  const checkBoxRef = useRef(null)
+  const checkRef = useRef(null)
+  const [token, setToken] = useState('')
+  const [touched, setTouched] = useState(false)
 
   const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID || 'service_5aezc4f'
   const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || 'template_cedjp6g'
   const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || '8hPm8pzSoClj_uwHF'
+  const emailAddress = data.methods.find((method) => method.label === 'Email')?.value
   const isCoolingDown = cooldownSeconds > 0
   const isSubmitBlocked = status === 'loading' || isCoolingDown
 
   useEffect(() => {
     formStartedAtRef.current = Date.now()
   }, [])
+
+  // the check is only loaded for people who start to write
+  useEffect(() => {
+    if (!CHECKED || !touched) return undefined
+    let gone = false
+    const gotToken = (value) => {
+      setToken(value)
+      if (value) setMessage((previous) => (previous.startsWith('One moment') ? 'Ready. Please press the button again.' : previous))
+    }
+    const failed = () => {
+      setStatus('error')
+      setMessage(`The check that you are a person did not load. Please turn off your blocker for this page, or write to ${emailAddress}.`)
+    }
+    showCheck(checkBoxRef.current, { siteKey: TURNSTILE_SITE_KEY, onToken: gotToken, onError: failed })
+      .then((check) => {
+        if (gone) check.remove()
+        else checkRef.current = check
+      })
+      .catch(failed)
+    return () => {
+      gone = true
+      checkRef.current?.remove()
+      checkRef.current = null
+    }
+  }, [touched, emailAddress])
 
   useEffect(() => {
     const now = Date.now()
@@ -238,15 +273,41 @@ export default function ContactSection({ data }) {
     if (emailIdInput) emailIdInput.value = email
     if (replyToInput) replyToInput.value = email
 
+    if (CHECKED && !token) {
+      setStatus('info')
+      setMessage('One moment, the check above the button is not finished yet.')
+      return
+    }
+
     setStatus('loading')
     setMessage('Sending message...')
 
     try {
-      // Loaded on demand so the EmailJS SDK is not in the initial bundle.
-      const { default: emailjs } = await import('@emailjs/browser')
-      await emailjs.sendForm(serviceId, templateId, formRef.current, publicKey)
+      let mailed = false
+      if (CHECKED) {
+        const reply = await fetch(`${SERVER}/message`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, subject, message: body, token }),
+        })
+        checkRef.current?.reset() // a token works once
+        const answer = await reply.json()
+        if (!reply.ok) {
+          setStatus('error')
+          setMessage(answer.message)
+          return
+        }
+        mailed = answer.mailed
+      }
+      if (!mailed) {
+        // Loaded on demand so the EmailJS SDK is not in the initial bundle.
+        const { default: emailjs } = await import('@emailjs/browser')
+        const sending = emailjs.sendForm(serviceId, templateId, formRef.current, publicKey)
+        // the server has kept the message, so a mail that fails is not the visitor's problem
+        await (CHECKED ? sending.catch(() => {}) : sending)
+      }
       writeRateState([...recentSubmissions, now])
-      track('contact-submit', { title: 'Contact form submitted' })
+      track('link', 'Contact / Message sent')
       setStatus('success')
       setMessage("Message sent successfully! I'll get back to you soon.")
       formRef.current.reset()
@@ -256,7 +317,7 @@ export default function ContactSection({ data }) {
         console.error('Email send failed:', error)
       }
       setStatus('error')
-      setMessage('Failed to send message. Please try again or contact me directly.')
+      setMessage(`The message could not be sent. Please try again, or write to ${emailAddress}.`)
     }
   }
 
@@ -313,7 +374,7 @@ export default function ContactSection({ data }) {
         </div>
 
         <div className="contact-right">
-          <form className="contact-form" onSubmit={handleSubmit} ref={formRef} onFocusCapture={() => setHumanInteracted(true)}>
+          <form className="contact-form" onSubmit={handleSubmit} ref={formRef} onFocusCapture={() => { setHumanInteracted(true); setTouched(true) }}>
             <input type="hidden" name="from_name" />
             <input type="hidden" name="email_id" />
             <input type="hidden" name="reply_to" />
@@ -360,6 +421,8 @@ export default function ContactSection({ data }) {
                 <label htmlFor="contact-message">Your Message</label>
               </div>
             </div>
+
+            {CHECKED ? <div className="contact-check" ref={checkBoxRef}></div> : null}
 
             <button type="submit" className="btn btn-primary" disabled={isSubmitBlocked}>
               <span>

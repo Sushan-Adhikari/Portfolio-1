@@ -9,7 +9,7 @@ The CV assistant answers questions from the text of the site. It is a small sear
 ```sh
 npm install
 npm run dev        # local server
-npm test           # tests of the CV assistant
+npm test           # needs Node 22.13 or newer
 npm run lint
 npm run build      # writes dist/
 npm run preview    # serves dist/
@@ -23,6 +23,12 @@ npm run preview    # serves dist/
 | CV | `public/Sushan_Adhikari_CV.pdf` |
 | "Open to work" label | `heroData.availability` in `siteData.js` |
 | A new icon | use it in the code, run `npm run fa:subset`, commit `public/fa/` |
-| Visitor counter | `VITE_GOATCOUNTER_URL`, empty turns it off. It uses no cookies |
+| Address of the server | `src/server.json` |
+
+## Visits and messages
+
+Two counters run side by side, both without cookies: [GoatCounter](https://www.goatcounter.com), and a small server of my own in [`worker/`](worker). Every link has its own name, such as `project/cosmira/live-demo`, so it is clear which project was opened.
+
+The server also takes the messages of the contact form, after Cloudflare Turnstile has checked that a person sent them. The page `/stats/` shows the visits on a map, the clicks for each project and the messages. It needs a password. [`worker/README.md`](worker/README.md) explains how it works and how to put it online. While `src/server.json` is empty, GoatCounter counts alone and the form sends its mail from the page.
 
 `npm run build` makes the browser bundle, then a server bundle that `scripts/prerender.mjs` uses once to write the HTML, and a page for wrong addresses. A push to `main` builds and publishes the site.

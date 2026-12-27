@@ -761,3 +761,18 @@
     padding-inline: var(--space-4);
   }
 }
+
+.contact-check {
+  min-height: 65px;
+  margin-bottom: var(--space-4);
+}
+
+.contact-check:empty {
+  display: none;
+}
+
+.footer-note {
+  max-width: 62ch;
+  margin: var(--space-2) auto 0;
+  font-size: 0.8125rem;
+}

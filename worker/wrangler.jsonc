@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "portfolio",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "durable_objects": { "bindings": [{ "name": "BOOK", "class_name": "Book" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Book"] }],
+  "vars": {
+    // pages that may use this server, separated by spaces
+    "ORIGINS": "https://www.sushanadhikari.com.np https://sushanadhikari.com.np",
+    // the EmailJS template of the contact form. These ids are public
+    "EMAILJS": "service_5aezc4f template_cedjp6g 8hPm8pzSoClj_uwHF"
+  }
+  // Secrets, set with `wrangler secret put NAME`:
+  //   PANEL_PASSWORD       opens /stats/ on the site
+  //   TURNSTILE_SECRET     checks that a message was sent by a person
+  //   EMAILJS_PRIVATE_KEY  optional, lets the server send the mail instead of the page
+}

@@ -78,7 +78,7 @@ export default function CVChatbot() {
     if (!question) return
 
     const result = buildStrictAnswer(question, knowledgeBase)
-    track('chatbot-question', { title: 'CV assistant question' })
+    track('link', 'CV assistant / Question')
 
     setMessages((prev) => [
       ...prev,

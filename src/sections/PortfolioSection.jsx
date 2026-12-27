@@ -1,6 +1,5 @@
 import LinkRow from '../components/LinkRow'
 import Section from '../components/Section'
-import { track } from '../lib/analytics'
 
 function ProjectText({ project }) {
   return (
@@ -9,11 +8,7 @@ function ProjectText({ project }) {
       {project.date ? <p className="project-date">{project.date}</p> : null}
       <p className="project-description">{project.description}</p>
       <p className="project-tech">{project.tech.join(', ')}</p>
-      <LinkRow
-        links={project.links}
-        context={project.title}
-        onLinkClick={() => track('project-click', { title: `Project: ${project.title}` })}
-      />
+      <LinkRow links={project.links} context={project.title} />
     </div>
   )
 }

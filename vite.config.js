@@ -12,6 +12,8 @@ export default defineConfig(({ isSsrBuild }) => ({
       ? {}
       : {
           rollupOptions: {
+            // the site, and the panel with the visits at /stats/
+            input: { main: 'index.html', stats: 'stats/index.html' },
             output: {
               // Keep the stable React runtime in its own long-cached chunk so
               // content edits don't bust it. (EmailJS and web-vitals are split

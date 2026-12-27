@@ -243,7 +243,7 @@ export const projectData = {
         'Crowdfunding where a contract holds the money, and everyone gets it back if the goal is missed. The demo runs a real Ethereum virtual machine in the browser, with play money.',
       tech: ['Solidity', 'EVM', 'JavaScript'],
       image: { src: '/img/projects/crowdchain-640.webp', width: 640, height: 400 },
-      alt: 'Campaigns drawn like banknotes under a row of wallets',
+      alt: 'A dark dashboard with a sidebar, a search bar and campaigns with pictures',
       links: [
         { label: 'Live demo', href: 'https://sushan-adhikari.github.io/CrowdFunding-Blockchain/' },
         { label: 'Code', href: 'https://github.com/Sushan-Adhikari/CrowdFunding-Blockchain' },
@@ -273,8 +273,8 @@ export const projectData = {
     {
       title: 'Cause or coincidence?',
       date: '2026',
-      description: 'A game about causal discovery: dials move together, and you turn and hold them to find the hidden wires.',
-      tech: ['JavaScript', 'Causal inference'],
+      description: 'A game about causal discovery: dials move together, and you turn and hold them to find the hidden wires. A Bayesian view shows how sure you can be of each one.',
+      tech: ['JavaScript', 'Causal inference', 'Bayesian learning'],
       image: { src: '/img/projects/cause-or-coincidence-640.webp', width: 640, height: 400 },
       alt: 'A panel with three dials and wires from one dial to the other two',
       links: [

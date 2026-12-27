@@ -4,17 +4,19 @@ import './style.css'
 import { SERVER } from '../config.js'
 import { make } from '../lib/dom.js'
 import { showCalendar } from './calendar.js'
-import { enter, onRefused, signedIn } from './door.js'
+import { enter, onRefused, signedIn, signOut } from './door.js'
 import { showEditor, unsaved } from './editor.js'
-import { showHours } from './hours.js'
+import { hoursUnsaved, showHours } from './hours.js'
+import { icon } from './icons.js'
 import { isApp, showPhone } from './phone.js'
 import { leaveVisits, mine, showVisits } from './visits.js'
 
 const PARTS = { meetings: ['Calendar', showCalendar], hours: ['Hours', showHours], visits: ['Visits', showVisits], edit: ['Edit site', showEditor], phone: ['App', showPhone] }
 const app = document.getElementById('app')
+let waiting = 0 // requests without an answer, shown in the menu
 
 function door(message = '') {
-  leaveVisits()
+  leaveVisits(); app.classList.remove('panel')
   if (!SERVER) {
     app.replaceChildren(make('section', { className: 'door' }, make('h1', {}, 'Panel'), make('p', {}, 'The server is not switched on yet. Until then GoatCounter has the numbers.'), make('p', {}, make('a', { href: 'https://sushan-adhikari.goatcounter.com' }, 'Open GoatCounter'))), mine())
     return
@@ -34,14 +36,26 @@ function door(message = '') {
 function show() {
   leaveVisits()
   const now = PARTS[location.hash.slice(1)] ? location.hash.slice(1) : 'meetings', place = make('div', { id: 'place' })
+  const leave = make('button', { type: 'button' }, 'Sign out'); leave.onclick = signOut
   document.title = `${PARTS[now][0]} - Panel`
-  app.replaceChildren(make('nav', { ariaLabel: 'Panel' }, make('a', { href: '/', className: 'site' }, 'www.sushanadhikari.com.np'), make('ul', {}, Object.entries(PARTS).map(([id, [name]]) => make('li', {}, make('a', { href: `#${id}`, ariaCurrent: id === now ? 'page' : null }, name))))), place)
+  app.classList.add('panel')
+  app.replaceChildren(make('nav', { ariaLabel: 'Panel' },
+    make('ul', {}, Object.entries(PARTS).map(([id, [name]]) => make('li', {}, make('a', { href: `#${id}`, ariaCurrent: id === now ? 'page' : null }, icon(id), make('span', {}, name), id === 'meetings' ? make('b', { className: 'count' }) : null)))),
+    make('div', { className: 'out' }, make('a', { href: '/' }, 'Website'), make('a', { href: '/meet/' }, 'Booking page'), leave)), place)
+  count(waiting)
   place.append(make('p', { className: 'nothing', attributes: { role: 'status' } }, 'One moment...'))
   PARTS[now][1](place).catch((e) => { if (place.isConnected) place.replaceChildren(make('p', { className: 'nothing', attributes: { role: 'alert' } }, e.message)) })
 }
 
+function count(n) {
+  waiting = n
+  const sign = app.querySelector('.count')
+  if (sign) { sign.hidden = !n; sign.textContent = n || ''; sign.ariaLabel = `, ${n} waiting` }
+}
+addEventListener('waiting', (e) => count(e.detail))
+
 onRefused(door)
 addEventListener('hashchange', () => { if (signedIn()) show() })
-addEventListener('beforeunload', (e) => { if (unsaved()) e.preventDefault() })
+addEventListener('beforeunload', (e) => { if (unsaved() || hoursUnsaved()) e.preventDefault() })
 if (signedIn() && SERVER) show()
 else door()

@@ -21,6 +21,9 @@ export function byDay(starts, zone) {
   return days
 }
 
+/** The people in a pasted text such as "Asha Rai <asha@example.com>, bibek@example.com". */
+export const peopleIn = (text) => [...text.matchAll(/(?:"?([^"<>,;\n@]*?)"?\s*<\s*)?([^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+)/g)].map(([, name = '', email]) => ({ name: name.trim(), email }))
+
 /** The weeks of a month such as '2027-01', Monday first, with null around it. */
 export function weeks(month) {
   const [y, m] = month.split('-').map(Number), before = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7, days = new Date(Date.UTC(y, m, 0)).getUTCDate()

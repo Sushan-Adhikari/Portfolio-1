@@ -28,7 +28,7 @@ What visitors can do at `/meet/`:
 
 - They choose a kind of meeting, online or in person, a length and a free time. A link such as `/meet/?for=career-advice` opens one kind directly, also when it is not in the list.
 - A kind is booked at once, or waits for the owner's yes, or lets the visitor name the time and place, for invitations to events. Nobody is invited before the yes.
-- They can add up to eight people, who all get the invitation. The note is only for the owner.
+- They can add up to eight people, with or without a name, who all get the invitation. The note is only for the owner.
 - Nobody is offered a time in their own night, from midnight to 6. So hours after midnight in Nepal are only there for people far away. In person, the clock of the owner counts.
 - They see free and busy, never why. What is in the calendar only leaves the Google account when the owner is signed in.
 - With the address in the invitation they can look at the meeting and cancel it. It holds 160 random bits.

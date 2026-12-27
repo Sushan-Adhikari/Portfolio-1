@@ -92,10 +92,13 @@ test('nobody books in their own night, and in person the clock of the owner coun
 test('requests are checked', () => {
   const wish = { type: 'project-supervision', how: 'online', start: NOW, length: 30, name: 'Asha <b>', email: 'asha@example.com', others: ['Bibek@example.com', '', 'asha@example.com', 'bibek@example.com'], detail: 'Crop  prices', note: 'See https://example.com/draft', zone: 'Europe/Berlin' }
   const read = (more) => readRequest({ ...wish, ...more }, USUAL, NOW)
-  assert.deepEqual(read(), { type: 'project-supervision', way: 'book', how: 'online', length: 30, start: NOW, place: '', name: 'Asha b', email: 'asha@example.com', others: ['bibek@example.com'], detail: 'Crop prices', note: wish.note, zone: 'Europe/Berlin' })
+  assert.deepEqual(read(), { type: 'project-supervision', way: 'book', how: 'online', length: 30, start: NOW, place: '', name: 'Asha b', email: 'asha@example.com', others: [{ name: '', email: 'bibek@example.com' }], detail: 'Crop prices', note: wish.note, zone: 'Europe/Berlin' })
   assert.match(read({ detail: 'Win now at www.example.com' }), /links/)
   assert.match(read({ length: 60 }), /time/)
   assert.match(read({ email: 'a@b.c, d@e.f' }), /email/)
+  assert.deepEqual(read({ others: [{ name: ' Bibek | Rai', email: 'Bibek@example.com' }, { name: '', email: 'c@example.com' }, { name: '', email: '' }] }).others, [{ name: 'Bibek Rai', email: 'bibek@example.com' }, { name: '', email: 'c@example.com' }])
+  assert.match(read({ others: [{ name: 'Bibek', email: '' }] }), /addresses/)
+  assert.match(read({ others: [{ name: 'www.example.com', email: 'b@example.com' }] }), /names/)
   assert.match(read({ others: ['someone'] }), /addresses/)
   assert.match(read({ others: Array.from({ length: 9 }, (_, i) => `a${i}@example.com`) }), /eight/)
   assert.match(read({ detail: '' }), /Name of your project/)

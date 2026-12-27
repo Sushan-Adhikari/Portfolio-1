@@ -6,7 +6,7 @@ import { SERVER, TURNSTILE_SITE_KEY } from '../config.js'
 import { initAnalytics, track } from '../lib/analytics.js'
 import { make, twice } from '../lib/dom.js'
 import { showCheck } from '../lib/turnstile.js'
-import { both, byDay, cityOf, longDay, monthName, timeOf, weeks, zoneList } from './times.js'
+import { both, byDay, cityOf, longDay, monthName, peopleIn, timeOf, weeks, zoneList } from './times.js'
 
 const app = document.getElementById('app'), search = new URLSearchParams(location.search)
 let zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
@@ -24,7 +24,7 @@ async function ask(path, method = 'GET', body) {
   return answer
 }
 
-const page = (title, ...rest) => app.replaceChildren(make('p', { className: 'home' }, make('a', { href: '/' }, 'Sushan Adhikari')), make('h1', {}, title), ...rest.filter(Boolean))
+const page = (title, ...rest) => app.replaceChildren(make('p', { className: 'home' }, make('a', { href: '/' }, 'Sushan Adhikari')), make('h1', {}, title), ...rest.filter(Boolean), make('p', { className: 'back' }, make('a', { href: '/' }, 'Back to my website')))
 const writeInstead = () => make('p', {}, 'You can also ', make('a', { href: '/#contact' }, 'write a message'), '.')
 const failed = (e, again) => page('That did not work', make('p', { attributes: { role: 'alert' } }, e.message), make('p', {}, (() => { const b = make('button', { type: 'button' }, 'Try again'); b.onclick = again; return b })()), writeInstead())
 
@@ -110,22 +110,28 @@ function times(days) {
   })))
 }
 
-/** The addresses of everybody else, one field for each. */
+/** Everybody else, each with an email and, if they like, a name. */
 function others() {
   const list = make('ul', { className: 'others' }), add = make('button', { type: 'button', className: 'quiet' }, 'Add another person')
   const draw = (focus) => {
-    list.replaceChildren(...typed.others.map((value, i) => {
-      const f = make('input', { type: 'email', value, required: true, maxLength: 120, ariaLabel: `Email of person ${i + 2}`, placeholder: 'Their email' }), away = make('button', { type: 'button', className: 'quiet', ariaLabel: `Remove person ${i + 2}` }, 'Remove')
-      f.oninput = () => { typed.others[i] = f.value }
-      // several addresses can be pasted at once, as they stand in a mail
-      f.onpaste = (e) => { const all = (e.clipboardData.getData('text').match(/[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+/g) ?? []); if (all.length > 1) { e.preventDefault(); typed.others.splice(i, 1, ...all); typed.others.length = Math.min(8, typed.others.length); draw() } }
+    list.replaceChildren(...typed.others.map((person, i) => {
+      const field = (key, more) => { const f = make('input', { value: person[key], ...more }); f.oninput = () => { person[key] = f.value }; return f }
+      const name = field('name', { maxLength: 60, ariaLabel: `Name of person ${i + 2}, can be empty`, placeholder: 'Name (optional)' })
+      const email = field('email', { type: 'email', required: true, maxLength: 120, ariaLabel: `Email of person ${i + 2}`, placeholder: 'Email' })
+      const away = make('button', { type: 'button', className: 'quiet', ariaLabel: `Remove person ${i + 2}` }, 'Remove')
+      // several people can be pasted at once, as they stand in a mail
+      for (const f of [name, email]) f.onpaste = (e) => {
+        const all = peopleIn(e.clipboardData.getData('text'))
+        if (all.length < 2 && !all[0]?.name) return
+        e.preventDefault(); typed.others.splice(i, 1, ...all); typed.others.length = Math.min(8, typed.others.length); draw()
+      }
       away.onclick = () => { typed.others.splice(i, 1); draw(); add.focus() }
-      return make('li', {}, f, away)
+      return make('li', {}, name, email, away)
     }))
     add.hidden = typed.others.length >= 8
     if (focus) list.lastChild?.querySelector('input').focus()
   }
-  add.onclick = () => { typed.others.push(''); draw(true) }
+  add.onclick = () => { typed.others.push({ name: '', email: '' }); draw(true) }
   draw()
   return make('div', { className: 'field' }, make('b', {}, 'Who else joins?'), list, make('p', { className: 'small soft' }, 'Everybody gets the invitation. ', add))
 }
@@ -169,15 +175,18 @@ function form() {
 // ---- a meeting that is made ----
 
 function made(m, fresh) {
-  const { mine } = both(m.start, (m.end - m.start) / 60e3, zone, zone), past = m.end < Date.now(), all = m.people > 1
-  const title = m.waiting ? (fresh ? 'Your request is with me' : 'Waiting for my answer') : fresh ? 'See you then' : past ? 'This meeting is over' : m.title
+  const { mine } = both(m.start, (m.end - m.start) / 60e3, zone, zone), past = m.end < Date.now(), all = m.others.length > (m.email ? 0 : 1)
+  const title = m.waiting ? (fresh ? `Thank you, ${m.name}. Your request is with me` : 'Waiting for my answer') : fresh ? `Hi ${m.name}, see you then` : past ? 'This meeting is over' : m.title
+  const guests = [m.email ? { name: m.name, email: m.email } : null, ...m.others].filter(Boolean), list = guests.length ? make('ul', { className: 'guests' }, guests.map((g) => make('li', {}, g.name ? [make('b', {}, g.name), ', '] : null, g.email))) : null
   const link = /^https?:\/\/\S+$/.test(m.place) ? make('a', { href: m.place, target: '_blank', rel: 'noopener' }, m.place) : m.place
   page(title,
     make('p', { className: 'lead' }, make('b', {}, `${longDay(m.start, zone)}, ${mine}`), ` (time in ${cityOf(zone)})`),
     m.place ? make('p', {}, m.how === 'online' ? 'Link: ' : 'Place: ', link) : null,
-    m.detail && !fresh ? make('p', {}, `${m.name ? `With ${m.name}. ` : ''}${m.detail}`) : null,
-    fresh && !m.waiting ? make('p', {}, `Google has sent an invitation to ${m.email}${all ? ' and to everybody you added' : ''}. If it does not arrive in a few minutes, look in the spam folder, or keep the address of this page.`) : null,
-    m.waiting ? make('p', {}, `I will answer to ${m.email}. When I say yes, Google sends the invitation${all ? ' to all of you' : ''}. You can keep the address of this page to look again.`) : null,
+    m.detail && !fresh ? make('p', {}, m.detail) : null,
+    m.waiting ? make('p', {}, `I will answer to ${m.email}. When I say yes, Google sends the invitation${all ? ' to all of you:' : '.'}`) : list ? make('p', {}, fresh ? 'Google has sent an invitation to:' : 'Invited:') : null,
+    m.waiting && !all ? null : list,
+    fresh && !m.waiting ? make('p', {}, 'If it does not arrive in a few minutes, look in the spam folder, or keep the address of this page.') : null,
+    m.waiting ? make('p', {}, 'You can keep the address of this page to look again.') : null,
     m.meet && !past ? make('p', {}, make('a', { className: 'button', href: m.meet, target: '_blank', rel: 'noopener' }, 'Open Google Meet')) : null,
     m.start > Date.now() ? make('p', {}, m.waiting ? 'Not needed any more? ' : 'Does the time not suit you any more? ', twice(m.waiting ? 'Take the request back' : all ? 'Cancel for everybody' : 'Cancel the meeting', 'Press again to be sure', async () => { await ask(`/meetings/${m.id}`, 'DELETE'); page('Cancelled', make('p', {}, m.waiting ? 'Your request is taken back.' : 'The meeting is out of all calendars.'), make('p', {}, make('a', { href: '/meet/' }, 'Pick another time'))) })) : null)
 }

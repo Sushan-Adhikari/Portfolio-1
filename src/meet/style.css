@@ -13,6 +13,9 @@ button:disabled { opacity: 0.55; cursor: default; }
 .home { font-weight: 700; }
 .home a { text-decoration: none; display: inline-block; padding: 0.6rem 0; }
 h1 { margin: 2.2rem 0 0.6rem; font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; }
+.guests { margin-top: 0.4rem; padding-left: 1.2rem; }
+.guests li, h1 { overflow-wrap: anywhere; }
+.back { margin-top: 2.6rem; }
 h2 { font-size: 1.05rem; font-weight: 700; line-height: 1.35; }
 main > p { max-width: 62ch; margin-top: 0.9rem; }
 .lead { font-size: 1.12rem; }
@@ -29,7 +32,7 @@ main > p { max-width: 62ch; margin-top: 0.9rem; }
 .alone { max-width: 36rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
 .when { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .others { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
-.others li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.8rem; align-items: center; }
+.others li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) auto; gap: 0.5rem 0.8rem; align-items: center; }
 .others:empty { display: none; }
 .field label .soft { font-weight: 400; }
 select, input:not([type='radio']), textarea { width: 100%; min-height: 44px; padding: 0.55rem 0.7rem; border: 1px solid #8b8b94; border-radius: 0.5rem; background: var(--field); }
@@ -72,6 +75,9 @@ form h2 + .soft { margin-top: -0.8rem; }
   .board { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
   .times ul { grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: none; }
   .zone { width: 100%; }
+  .others { gap: 1rem; }
+  .others li { grid-template-columns: minmax(0, 1fr) auto; }
+  .others [type='email'] { grid-area: 2 / 1 / 3 / -1; }
   .options { gap: 1rem 2rem; }
   .when { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

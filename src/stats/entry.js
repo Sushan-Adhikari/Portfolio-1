@@ -1,4 +1,5 @@
 // The windows for looking at something in the calendar, and for entering or changing it.
+import { company } from '../../worker/src/events.js'
 import { moment, nextDate, weekday } from '../../worker/src/slots.js'
 import { make, twice } from '../lib/dom.js'
 import { both, dayOf, longDay, timeOf } from '../meet/times.js'
@@ -28,7 +29,7 @@ export function look(item, { zone, done, data }) {
   fact('Class', d.group); fact('With', d.teacher)
   fact('Where', /^https?:\/\/\S+$/.test(e.place) ? link(e.place, e.place) : e.place)
   fact('About', d.typeName, d.typeName && d.detail ? ': ' : '', d.typeName && d.detail)
-  if (item.kind === 'request') fact('From', `${d.name}, `, make('a', { href: `mailto:${d.email}` }, d.email), d.others ? `, with ${d.others.replaceAll(' ', ', ')}` : '')
+  if (item.kind === 'request') fact('From', `${d.name}, `, make('a', { href: `mailto:${d.email}` }, d.email), d.others ? `, with ${company(d).map((p) => (p.name ? `${p.name} (${p.email})` : p.email)).join(', ')}` : '')
   else if (e.guests?.length) fact('People', make('ul', {}, e.guests.map((g) => make('li', {}, g.name ? `${g.name}, ` : '', make('a', { href: `mailto:${g.email}` }, g.email), `: ${ANSWERS[g.answer] ?? g.answer}`))))
   fact(d.name ? 'Note for you' : 'Note', d.note || d.agenda || e.note); fact('Calendar', e.calendar)
 

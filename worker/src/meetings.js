@@ -1,5 +1,5 @@
 // What visitors can do: see free times, book or ask for one, and look at or cancel their own meeting.
-import { fromWish, letter, when } from './events.js'
+import { company, fromWish, letter, when } from './events.js'
 import { connected, google, newId } from './google.js'
 import { human, json, quiet, site, who } from './http.js'
 import { freeStarts, offers, readRequest, starts, upgrade } from './slots.js'
@@ -72,4 +72,5 @@ export async function meetings(request, url, path, env, book, origin, read, late
   return json({ cancelled: true })
 }
 
-const forGuest = ({ id, kind, start, end, title, place, meet, data, guests }) => ({ id, waiting: kind === 'request', start, end, title: data.typeName || title, how: data.how, place, meet, detail: data.detail ?? '', name: data.name ?? '', email: data.email ?? '', people: kind === 'request' ? (data.others ?? '').split(' ').filter(Boolean).length + 1 : guests.length })
+// whoever has the link of a meeting was invited, and sees the others in Google's invitation as well
+const forGuest = ({ id, kind, start, end, title, place, meet, data, guests }) => ({ id, waiting: kind === 'request', start, end, title: data.typeName || title, how: data.how, place, meet, detail: data.detail ?? '', name: data.name ?? '', email: data.email ?? '', others: kind === 'request' ? company(data) : guests.filter((g) => g.email.toLowerCase() !== (data.email ?? '').toLowerCase()).map(({ name, email }) => ({ name, email })) })

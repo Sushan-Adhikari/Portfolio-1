@@ -48,14 +48,16 @@ test('a team books a free time: all are invited, the note is only for the owner,
   const { free: [start, next] } = await times()
   assert.equal((await call('POST', '/meetings', { ...guest, start: start + 60e3 })).status, 409, 'not one of the times')
   assert.equal((await call('POST', '/meetings', { ...guest, start, token: '' })).status, 403)
-  const made = await call('POST', '/meetings', { ...guest, start, others: ['bibek@example.com'], note: 'We are stuck with the data.' })
+  const made = await call('POST', '/meetings', { ...guest, start, others: [{ name: 'Bibek Rai', email: 'bibek@example.com' }, { name: '', email: 'c@example.com' }], note: 'We are stuck with the data.' })
   assert.equal(made.status, 201)
-  assert.deepEqual([made.body.meeting.meet, made.body.meeting.people, made.body.meeting.waiting], ['https://meet.google.com/abc-defg-hij', 2, false])
+  assert.deepEqual([made.body.meeting.meet, made.body.meeting.others, made.body.meeting.waiting], ['https://meet.google.com/abc-defg-hij', [{ name: 'Bibek Rai', email: 'bibek@example.com' }, { name: '', email: 'c@example.com' }], false])
   const event = google.events.get(made.body.meeting.id)
   assert.equal(event.summary, 'Project supervision: Asha and Sushan Adhikari')
   assert.match(event.description, /^Crop prices\n\n.*\/meet\/\?m=[a-v0-9]{32}$/)
   assert.doesNotMatch(event.description, /stuck/, 'the note is not in the invitation')
-  assert.deepEqual(google.told.at(-1), { what: 'new', title: event.summary, to: ['asha@example.com', 'bibek@example.com'] })
+  assert.deepEqual(google.told.at(-1), { what: 'new', title: event.summary, to: ['asha@example.com', 'bibek@example.com', 'c@example.com'] })
+  assert.equal(event.attendees[1].displayName, 'Bibek Rai')
+  assert.match(google.mails[0].body, /With: Bibek Rai \(bibek@example\.com\), c@example\.com/)
   assert.deepEqual([google.mails.length, google.mails[0].to, google.mails[0].replyTo], [1, 'owner@example.com', 'asha@example.com'])
   assert.match(google.mails[0].body, /Note for you:\nWe are stuck with the data\./)
   const now = await times()
@@ -90,8 +92,9 @@ test('guests see and cancel only their own meeting, by its secret name', async (
 })
 
 test('an invitation to an event waits for the owner, who accepts one and declines another', async () => {
-  const wish = { ...guest, type: 'event-invitation', how: 'person', detail: 'IT Meet 2027', others: ['c@example.com'], date: inDays(20), time: '14:00', length: 120, place: 'CV Raman Hall', zone: ZONE }
+  const wish = { ...guest, type: 'event-invitation', how: 'person', detail: 'IT Meet 2027', others: [{ name: 'Chandra', email: 'c@example.com' }], date: inDays(20), time: '14:00', length: 120, place: 'CV Raman Hall', zone: ZONE }
   const told = google.told.length, first = (await call('POST', '/meetings', wish)).body.meeting, start = first.start
+  assert.deepEqual(first.others, [{ name: 'Chandra', email: 'c@example.com' }])
   assert.deepEqual([first.waiting, google.told.length], [true, told], 'nobody is invited yet')
   assert.ok((await times()).free.includes(start), 'and the time stays free')
   const yes = await call('POST', `/schedule/entries/${first.id}/accept`, { say: 'I look forward to it.' }, owner)

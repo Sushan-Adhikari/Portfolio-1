@@ -44,5 +44,6 @@ export async function showPhone(place) {
     part('Install', 'Only this panel is an app. Visitors of your site are not asked to install anything.', how),
     part('Notifications', 'New meetings, requests, cancellations, messages, and reminders before meetings and classes. Every device has its own switch.', rings),
     part('Signed in', 'A device that was not used for half a year is signed out by itself.', make('ul', { className: 'visits' }, sessions.map((s) => make('li', {}, make('time', {}, date(s.used)), make('div', {}, make('p', {}, make('b', {}, s.name), s.here ? ', this device' : '', s.rings ? ', with notifications' : ''), s.here ? button('Sign out', signOut, 'quiet') : twice('Sign out', 'Press again to sign it out', async () => { await ask(`/sessions/${s.id}`, 'DELETE'); await again('Signed out.') })))))),
+    part('Your site', null, make('p', {}, make('a', { href: '/' }, 'Open my website')), make('p', {}, make('a', { href: '/meet/' }, 'Open the booking page'))),
   )
 }

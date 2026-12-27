@@ -6,7 +6,9 @@ const day = (at, zone) => word(at, zone, { weekday: 'long', day: 'numeric', mont
 const time = (at, zone) => word(at, zone, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 export const when = (start, end, zone) => (day(start, zone) === day(end - 1, zone) ? `${day(start, zone)}, ${time(start, zone)} to ${time(end, zone)}` : `${day(start, zone)}, ${time(start, zone)}, to ${day(end, zone)}, ${time(end, zone)}`)
 const at = (moment, zone) => ({ dateTime: new Date(moment).toISOString(), timeZone: zone })
-const people = (list, name = '') => list.map((email, i) => (i === 0 && name ? { email, displayName: name } : { email }))
+const people = (list) => list.map(({ name, email }) => (name ? { email, displayName: name } : { email }))
+/** The others of a wish, as { name, email }. A calendar entry only keeps text, so names and addresses are two lists in it. */
+export const company = (d) => { const names = (d.names ?? '').split('|'); return (d.others ?? '').split(' ').filter(Boolean).map((email, i) => ({ name: names[i] ?? '', email })) }
 const lines = (...all) => all.filter((l) => l !== null && l !== undefined && l !== false).join('\n')
 
 const page = (site, id) => `Look at it or cancel it: ${site}/meet/?m=${id}`
@@ -19,11 +21,11 @@ function invitation({ typeName, detail, name, owner, how, place, id, site }) {
 
 /** The visitor's wish as an event. With way "book" everybody is invited at once, otherwise only the owner sees it. */
 export function fromWish(w, kind, { id, site, owner, zone }) {
-  const data = { kind: w.way === 'book' ? 'meeting' : 'request', type: kind.id, typeName: kind.name, way: w.way, how: w.how, name: w.name, email: w.email, others: w.others.join(' '), detail: w.detail, note: w.note, zone: w.zone }
+  const data = { kind: w.way === 'book' ? 'meeting' : 'request', type: kind.id, typeName: kind.name, way: w.way, how: w.how, name: w.name, email: w.email, others: w.others.map((p) => p.email).join(' '), names: w.others.map((p) => p.name).join('|'), detail: w.detail, note: w.note, zone: w.zone }
   const end = w.start + w.length * 60_000, base = { start: at(w.start, zone), end: at(end, zone) }
   if (w.way === 'book') {
     const { how, ...event } = invitation({ ...data, owner, place: w.place, id, site })
-    return { event: { ...event, ...base, attendees: people([w.email, ...w.others], w.name) }, data, meet: how === 'online', tell: true }
+    return { event: { ...event, ...base, attendees: people([w, ...w.others]) }, data, meet: how === 'online', tell: true }
   }
   // an invitation to somewhere does not make the owner busy before the answer
   return { event: { ...base, summary: `Request: ${kind.name}, ${w.name}`, description: 'Answer it in the panel. Nobody is invited yet.', location: w.place, transparency: w.way === 'propose' ? 'transparent' : 'opaque' }, data, meet: undefined, tell: false }
@@ -32,7 +34,7 @@ export function fromWish(w, kind, { id, site, owner, zone }) {
 /** A request that the owner accepts becomes a meeting. */
 export function accepted(entry, { site, owner }) {
   const d = entry.data, { how, ...event } = invitation({ ...d, owner, place: entry.place, id: entry.id, site })
-  return { event: { ...event, attendees: people([d.email, ...d.others.split(' ').filter(Boolean)], d.name) }, data: { kind: 'meeting' }, meet: how === 'online' && !entry.place, tell: true }
+  return { event: { ...event, attendees: people([d, ...company(d)]) }, data: { kind: 'meeting' }, meet: how === 'online' && !entry.place, tell: true }
 }
 
 /** A meeting, class or duty that the owner enters. `old` is the entry before, when it is changed. */
@@ -57,5 +59,5 @@ export function fromEntry(e, { id, site, zone, old, place }) {
 export function letter(what, d, start, end, { zone, site, place }) {
   const by = when(start, end, zone)
   const subject = { meeting: `New meeting: ${d.name}, ${by}`, request: `Please answer: ${d.typeName}, ${d.name}`, cancelled: `Cancelled: ${d.name}, ${by}` }[what]
-  return { subject, replyTo: d.email, body: lines(`${d.typeName}, ${names[d.how] ?? d.how}`, by, place && `Place: ${place}`, '', `${d.name}, ${d.email}`, d.others && `With: ${d.others.replaceAll(' ', ', ')}`, d.detail && `\n${d.detail}`, d.note && `\nNote for you:\n${d.note}`, '', `${site}/stats/#meetings`) }
+  return { subject, replyTo: d.email, body: lines(`${d.typeName}, ${names[d.how] ?? d.how}`, by, place && `Place: ${place}`, '', `${d.name}, ${d.email}`, d.others && `With: ${company(d).map((p) => (p.name ? `${p.name} (${p.email})` : p.email)).join(', ')}`, d.detail && `\n${d.detail}`, d.note && `\nNote for you:\n${d.note}`, '', `${site}/stats/#meetings`) }
 }

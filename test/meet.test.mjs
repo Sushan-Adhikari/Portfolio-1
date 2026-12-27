@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { both, byDay, cityOf, monthName, weeks } from '../src/meet/times.js'
+import { both, byDay, cityOf, monthName, peopleIn, weeks } from '../src/meet/times.js'
 
 const utc = (s) => Date.parse(`${s}Z`)
 
@@ -15,6 +15,12 @@ test('both clocks are told, and only one when they agree', () => {
   assert.equal(both(utc('2027-01-05T13:15'), 30, 'Asia/Kathmandu', 'Asia/Kathmandu').theirs, '')
   assert.equal(both(utc('2027-01-05T19:00'), 30, 'America/New_York', 'Asia/Kathmandu').theirs, '00:45 on Wednesday in Kathmandu')
   assert.equal(cityOf('Asia/Katmandu'), 'Kathmandu')
+})
+
+test('people can be pasted as they stand in a mail', () => {
+  assert.deepEqual(peopleIn('Asha Rai <asha@example.com>, "Bibek KC" <b@example.com>; c@example.com'), [{ name: 'Asha Rai', email: 'asha@example.com' }, { name: 'Bibek KC', email: 'b@example.com' }, { name: '', email: 'c@example.com' }])
+  assert.deepEqual(peopleIn('a@example.com b@example.com\nc@example.com').map((p) => p.email), ['a@example.com', 'b@example.com', 'c@example.com'])
+  assert.deepEqual(peopleIn('Asha Rai'), [])
 })
 
 test('months are laid out from Monday', () => {

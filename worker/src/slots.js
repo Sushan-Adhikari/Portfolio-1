@@ -154,11 +154,22 @@ export function readEmails(list, most, except = '') {
   return all.length <= most && all.every((e) => EMAIL.test(e)) ? all : null
 }
 
+/** The others a visitor brings, as { name, email }. The name can be empty. Null when something is not right. */
+export function readPeople(list, most, except = '') {
+  const all = new Map()
+  for (const p of Array.isArray(list) ? list : []) {
+    const email = line(p?.email ?? p, 120).toLowerCase(), name = line(String(p?.name ?? '').replaceAll('|', ' '), 60)
+    if (email ? !EMAIL.test(email) || LINK.test(name) : name) return null
+    if (email && email !== except.toLowerCase() && !all.get(email)?.name) all.set(email, { name, email })
+  }
+  return all.size <= most ? [...all.values()] : null
+}
+
 /** Returns what a visitor wants, or a sentence that says what is wrong with it. */
 export function readRequest(b, settings, now) {
   const kind = settings.types.find((t) => t.id === b?.type)
   if (!kind) return 'Please choose what the meeting is about.'
-  const r = { type: kind.id, way: kind.way, how: b.how, length: Number(b.length), start: Number(b.start), place: '', name: line(b.name, 80), email: line(b.email, 120), others: readEmails(b.others, 8, line(b.email, 120)), detail: line(b.detail, 120), note: lines(b.note, 800), zone: isZone(String(b.zone ?? '')) ? String(b.zone) : settings.zone }
+  const r = { type: kind.id, way: kind.way, how: b.how, length: Number(b.length), start: Number(b.start), place: '', name: line(b.name, 80), email: line(b.email, 120), others: readPeople(b.others, 8, line(b.email, 120)), detail: line(b.detail, 120), note: lines(b.note, 800), zone: isZone(String(b.zone ?? '')) ? String(b.zone) : settings.zone }
   if (!['online', 'person'].includes(r.how)) return 'Please choose online or in person.'
   if (kind.way === 'propose') {
     r.start = isDate(b.date) && isTime(b.time) ? moment(b.date, b.time, r.zone) : null
@@ -176,7 +187,7 @@ export function readRequest(b, settings, now) {
   }
   if (r.name.length < 2) return 'Please write your name.'
   if (!EMAIL.test(r.email)) return 'Please enter a valid email address.'
-  if (!r.others) return 'One of the other addresses is not right, or there are more than eight.'
+  if (!r.others) return 'One of the other names or addresses is not right, or there are more than eight.'
   if (kind.question && r.detail.length < 2) return `Please fill in: ${kind.question}`
   // Google sends this text to everybody who is invited, so it must not be useful for advertising. The note only goes to the owner
   if (kind.way === 'book' && LINK.test(r.detail)) return 'Please put links into the note, not here.'

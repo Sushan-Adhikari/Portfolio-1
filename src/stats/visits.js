@@ -1,6 +1,6 @@
 // Who visited, from where, and what they clicked.
 import { make } from '../lib/dom.js'
-import { ask, signOut } from './door.js'
+import { ask } from './door.js'
 import { LAND } from './land.js'
 import { ago, countryName, groupPlaces, groupProjects, length, percent, sentence, trend } from './words.js'
 
@@ -132,7 +132,7 @@ function show(r) {
   const inbox = part('Messages', 'Sent with the contact form.', letters(r.messages))
   const count = (n, one, many) => `${n.toLocaleString('en')} ${n === 1 ? one : many}`
   app.replaceChildren(
-    make('header', { className: 'top' }, make('div', {}, make('p', { id: 'fresh' }, `www.sushanadhikari.com.np, ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`), make('h1', {}, `${count(r.opens, 'visit', 'visits')} by ${count(r.people, 'visitor', 'visitors')} in ${days === 365 ? 'a year' : chosen}`), make('p', { className: 'sum' }, [trend(r.opens, r.before, r.first, days), r.seconds ? `Half of them stayed ${length(r.seconds)} or longer.` : ''].filter(Boolean).join(' '))), menu),
+    make('header', { className: 'top' }, make('div', {}, make('h1', {}, `${count(r.opens, 'visit', 'visits')} by ${count(r.people, 'visitor', 'visitors')} in ${days === 365 ? 'a year' : chosen}`), make('p', { className: 'sum' }, [trend(r.opens, r.before, r.first, days), r.seconds ? `Half of them stayed ${length(r.seconds)} or longer.` : ''].filter(Boolean).join(' ')), make('p', { id: 'fresh' }, `Counted until ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`)), menu),
     make('section', { className: 'where' }, r.places.length ? [map(r.places), countries(r.places, r.opens)] : nothing('No visits in this time.')),
     r.messages.length ? inbox : '',
     part('Visits per day', null, daily(r.days)),
@@ -143,7 +143,7 @@ function show(r) {
     part('Devices', null, make('div', { className: 'three' }, [r.devices, r.systems, r.browsers].map((g) => bars(g.slice(0, 6).map((d) => ({ name: d.name, value: d.opens, shown: percent(d.opens, r.opens) })), r.opens || 1)))),
     part('Latest visits', null, r.recent.length ? visits(r.recent) : nothing('None in this time.')),
     r.messages.length ? '' : inbox,
-    part('How this is counted', null, make('p', {}, 'Every time the page is opened is a visit. Visitors are told apart for one day by a code made from their network address and browser, which cannot be turned back. Someone who returns tomorrow counts as new, and people who share one connection and browser version count as one.'), make('p', {}, 'The country is nearly always right. The city is where the internet provider connects, often the nearest big one. With a VPN both are wrong. Known bots are left out, and so are people whose browser blocks counting.'), mine(), make('p', {}, make('a', { href: 'https://sushan-adhikari.goatcounter.com' }, 'Compare with GoatCounter')), (() => { const b = make('button', { type: 'button', className: 'quiet' }, 'Sign out'); b.onclick = signOut; return b })()),
+    part('How this is counted', null, make('p', {}, 'Every time the page is opened is a visit. Visitors are told apart for one day by a code made from their network address and browser, which cannot be turned back. Someone who returns tomorrow counts as new, and people who share one connection and browser version count as one.'), make('p', {}, 'The country is nearly always right. The city is where the internet provider connects, often the nearest big one. With a VPN both are wrong. Known bots are left out, and so are people whose browser blocks counting.'), mine(), make('p', {}, make('a', { href: 'https://sushan-adhikari.goatcounter.com' }, 'Compare with GoatCounter'))),
   )
   for (const d of app.querySelectorAll('.countries details')) d.open = open.includes(d.querySelector('.name').textContent)
 }

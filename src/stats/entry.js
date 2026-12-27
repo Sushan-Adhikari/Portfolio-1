@@ -1,5 +1,5 @@
 // The windows for looking at something in the calendar, and for entering or changing it.
-import { moment, weekday } from '../../worker/src/slots.js'
+import { moment, nextDate, weekday } from '../../worker/src/slots.js'
 import { make, twice } from '../lib/dom.js'
 import { both, dayOf, longDay, timeOf } from '../meet/times.js'
 import { ask } from './door.js'
@@ -48,6 +48,18 @@ export function look(item, { zone, done, data }) {
     act.prepend(change)
     act.append(twice(item.kind === 'class' ? 'Leave out this one' : item.kind === 'meeting' ? 'Cancel the meeting' : 'Remove', told ? 'Press again to cancel and tell them' : 'Press again to be sure', run(remove, item.kind === 'class' ? 'This class is out. The other weeks stay.' : told ? 'Cancelled, and told them.' : 'Removed.')))
   } else if (e.meet) act.append(link(e.meet, 'Google Meet'))
+  if (item.day && item.end > dayOf(Date.now(), zone)) { // such as a national holiday
+    const dates = []; for (let x = item.start; x < item.end && dates.length < 40; x = nextDate(x)) dates.push(x)
+    const off = dates.every((x) => data.settings.off.includes(x)), b = make('button', { type: 'button', className: 'second' }, off ? 'Allow meetings again' : dates.length > 1 ? 'No meetings on these days' : 'No meetings on this day')
+    b.onclick = async () => {
+      b.disabled = true
+      try { // the newest settings, because this window may have been open for long
+        const { settings } = await ask(`/schedule?from=${Date.now() - 1000}&to=${Date.now()}`), kept = settings.off.filter((x) => !dates.includes(x))
+        await ask('/schedule', 'PUT', { ...settings, off: off ? kept : [...kept, ...dates] }); box.close(); await done(off ? 'People can book then again.' : 'Nobody can book then. Your classes stay in the calendar.')
+      } catch (x) { b.disabled = false; says.textContent = x.message }
+    }
+    act.append(b)
+  }
   if (e.link) act.append(link(e.link, 'Open in Google Calendar'))
   const says = make('p', { className: 'warn', attributes: { role: 'alert' } })
   const box = dialog(item.kind === 'request' ? `Request from ${d.name}` : e.title, make('p', { className: `tag ${item.kind}` }, KINDS[item.kind]), make('dl', {}, facts),
@@ -57,12 +69,18 @@ export function look(item, { zone, done, data }) {
 const soon = (zone) => { const t = Date.now() + 3600e3; return [dayOf(t, zone), `${timeOf(t, zone).slice(0, 2)}:00`] }
 const plus = (time, minutes) => { const t = Math.min(1439, Number(time.slice(0, 2)) * 60 + Number(time.slice(3)) + minutes); return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}` }
 
+/** An entry as the form and the server know it. */
+function values(entry, zone) {
+  const d = entry.data ?? {}, weekly = entry.rule ? rule(entry.rule) : null
+  const whole = entry.end - entry.start >= 864e5 && timeOf(entry.start, zone) === '00:00' && timeOf(entry.end, zone) === '00:00'
+  return { kind: entry.kind, title: d.subject || entry.title, date: dayOf(entry.start, zone), from: whole ? '09:00' : timeOf(entry.start, zone), to: whole ? '17:00' : timeOf(entry.end, zone), whole, last: dayOf(entry.end - 1, zone), how: d.how ?? 'person', place: entry.kind === 'meeting' ? entry.place : d.where ?? '', group: d.group ?? '', block: d.block ?? '', room: d.room ?? '', teacher: d.teacher ?? '', note: d.agenda ?? (d.name ? d.detail : d.note) ?? '', guests: entry.guests.map((g) => g.email), days: weekly?.days ?? [], until: weekly ? dayOf(weekly.until, zone) : '' }
+}
+
 /** The form for a class, a duty or a meeting. With `entry` it changes that one. */
 export function edit({ entry, date, from, zone, done, data }) {
-  const [day, hour] = soon(zone), d = entry?.data ?? {}, weekly = entry?.rule ? rule(entry.rule) : null
-  const whole = entry && entry.end - entry.start >= 864e5 && timeOf(entry.start, zone) === '00:00' && timeOf(entry.end, zone) === '00:00'
+  const [day, hour] = soon(zone), before = entry && values(entry, zone)
   const v = entry
-    ? { kind: entry.kind, title: d.subject || entry.title, date: dayOf(entry.start, zone), from: whole ? '09:00' : timeOf(entry.start, zone), to: whole ? '17:00' : timeOf(entry.end, zone), whole, last: dayOf(entry.end - 1, zone), how: d.how ?? 'person', place: entry.kind === 'meeting' ? entry.place : d.where ?? '', group: d.group ?? '', block: d.block ?? '', room: d.room ?? '', teacher: d.teacher ?? '', note: d.agenda ?? (d.name ? d.detail : d.note) ?? '', guests: entry.guests.map((g) => g.email), days: weekly?.days ?? [], until: weekly ? dayOf(weekly.until, zone) : '' }
+    ? { ...before }
     : { kind: 'class', title: '', date: date ?? day, from: from ?? hour, to: plus(from ?? hour, 60), whole: false, last: date ?? day, how: 'online', place: '', group: '', block: '', room: '', teacher: '', note: '', guests: [], days: [weekday(date ?? day)], until: localStorage.getItem('panel-semester') ?? '' }
   const body = make('div', { className: 'fields' }), warn = make('p', { className: 'clash', attributes: { role: 'status' } }), says = make('p', { className: 'warn', attributes: { role: 'alert' } }), save = make('button', {}, 'Save')
 
@@ -98,15 +116,25 @@ export function edit({ entry, date, from, zone, done, data }) {
         field('place', v.how === 'person' ? `Where, if not at ${data.settings.place}` : 'Another link instead of Google Meet', { maxLength: 200 }), make('div', { className: 'field' }, make('label', { htmlFor: 'e-guests' }, 'Invite', make('small', {}, ' (can be empty)')), guests), field('note', 'What everybody should know', { rows: 2, maxLength: 800 }, 'textarea'), entry?.guests.length ? say : null],
     }[v.kind]().flat().filter(Boolean))
   }
+  // when the semester ends on another day, all classes usually do
+  let all = false
+  const every = make('label', { className: 'mine', hidden: true }, (() => { const c = make('input', { type: 'checkbox' }); c.onchange = () => { all = c.checked }; return c })(), 'Use this last day for all my classes')
+  if (entry?.rule) body.addEventListener('input', () => { every.hidden = v.until === before.until })
+  const others = async () => {
+    const { classes } = await ask('/schedule/classes'); let n = 0
+    for (const c of classes.filter((x) => x.id !== entry.id && dayOf(rule(x.rule).until, zone) !== v.until && dayOf(x.start, zone) <= v.until)) { await ask(`/schedule/entries/${c.id}`, 'PUT', { ...values(c, zone), until: v.until }); n++ }
+    return n
+  }
   const kinds = entry ? null : radio('Kind', [['class', 'Class, every week'], ['busy', 'Exam duty or other busy time'], ['meeting', 'Meeting']], 'kind', () => { draw(); compare() })
-  const form = make('form', { className: 'entry' }, kinds, body, warn, make('div', { className: 'do' }, save, says))
+  const form = make('form', { className: 'entry' }, kinds, body, every, warn, make('div', { className: 'do' }, save, says))
   form.onsubmit = async (e) => {
     e.preventDefault(); save.disabled = true; says.textContent = ''
     try {
       const r = await ask(entry ? `/schedule/entries/${entry.id}` : '/schedule/entries', entry ? 'PUT' : 'POST', { ...v, guests: v.kind === 'meeting' ? v.guests : [] })
       if (v.kind === 'class') localStorage.setItem('panel-semester', v.until)
+      const more = all && !every.hidden ? await others() : 0
       box.close()
-      await done((r.entry.guests.length ? 'Saved. Google tells everybody.' : 'Saved.') + (r.mailed === false ? ' Your message could not be sent.' : ''), dayOf(r.entry.start, zone))
+      await done((r.entry.guests.length ? 'Saved. Google tells everybody.' : more ? `Saved, and changed ${more} other ${more === 1 ? 'class' : 'classes'}.` : 'Saved.') + (r.mailed === false ? ' Your message could not be sent.' : ''), dayOf(r.entry.start, zone))
     } catch (x) { says.textContent = x.message; save.disabled = false }
   }
   draw(); compare()

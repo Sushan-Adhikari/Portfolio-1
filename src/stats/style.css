@@ -202,8 +202,11 @@ button:disabled { opacity: 0.5; cursor: default; }
 }
 
 /* the calendar: one blue for classes, and a different mark for each kind, so colour is never the only sign */
-.top:has(h1 + .sum) { flex-wrap: nowrap; }
+.top.beside { flex-wrap: nowrap; }
 .top > button { flex: none; }
+.item.off { background: none; border: 1px dashed #71717a; border-left-width: 4px; color: #3f3f46; cursor: default; }
+.night { color: #92400e; font-weight: 500; }
+.night:empty { display: none; }
 .asked li, .part .when-wide li { grid-template-columns: 11rem minmax(0, 1fr); }
 .mine input { flex: none; }
 .told { min-height: 1.5em; color: var(--blue); font-weight: 500; }

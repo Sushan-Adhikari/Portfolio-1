@@ -45,13 +45,19 @@ function parts(s, saved, connected) {
     return make('li', {}, make('div', {}, make('b', {}, name), about ? make('p', { className: 'read' }, about) : null, make('a', { href: `/meet/${query}`, target: '_blank' }, url.replace('https://www.', ''))), make('div', { className: 'do' }, copy, navigator.share ? button('Send', () => navigator.share({ title: 'Book a time with Sushan', url }).catch(() => {}), 'second', `Send the link for ${name}`) : null))
   })
 
-  const week = make('ul', { className: 'week' })
-  const drawWeek = () => week.replaceChildren(...DAYS.map(([d, name]) => {
+  // "12:01 AM" is easily chosen when noon is meant
+  const night = make('p', { className: 'night', attributes: { role: 'status' } })
+  const checkNight = () => {
+    const at = DAYS.filter(([d]) => s.week[d]?.some(([a, b]) => a < '06:00' || (b && b <= '06:00'))).map(([, name]) => name)
+    night.textContent = at.length ? `People can book in the night on ${at.join(', ')} (before 6 in the morning). If that is not meant, look at AM and PM again.` : ''
+  }
+  const week = make('ul', { className: 'week' }); week.addEventListener('input', checkNight)
+  const drawWeek = () => { checkNight(); week.replaceChildren(...DAYS.map(([d, name]) => {
     const spans = s.week[d] ??= []
     return make('li', {}, make('b', {}, name), make('div', {}, spans.map((x, i) => make('span', { className: 'span' }, time(x, 0, `${name}, from`), 'to', time(x, 1, `${name}, until`), choice(HOW, x[2], `${name}, how`, (v) => { x[2] = v }), button('Remove', () => { spans.splice(i, 1); drawWeek() }, 'quiet', `Remove this time on ${name}`))),
       button(spans.length ? 'Add' : 'Add a time', () => { const last = spans.at(-1)?.[1]; spans.push(last && last < '22:00' ? [last, `${String(Number(last.slice(0, 2)) + 1).padStart(2, '0')}${last.slice(2)}`, 'both'] : ['10:00', '17:00', 'both']); drawWeek() }, 'quiet', `Add a time on ${name}`),
       spans.length && d === 0 ? button('Same from Sunday to Friday', () => { for (let i = 1; i < 6; i++) s.week[i] = structuredClone(spans); drawWeek() }) : null))
-  }))
+  })) }
   drawWeek()
 
   const extra = make('ul', { className: 'week' })
@@ -82,7 +88,7 @@ function parts(s, saved, connected) {
   const zone = make('select', { id: 'm-zone' }, zoneList(s.zone).map(([z, name]) => make('option', { value: z, selected: z === s.zone }, name))); zone.onchange = () => { s.zone = zone.value }
   return [
     part('Links to send', 'Send one to a student, a colleague or a professor. They see when you are free, never what you are doing.', make('label', { className: 'mine big' }, on, connected ? 'People can book' : 'People can book (connect Google Calendar first)'), make('ul', { className: 'links' }, links())),
-    part('Hours for meetings', ['Set these wide. Your classes, duties and whatever else is in Google Calendar are taken out by themselves.', make('br'), `Times are for ${cityOf(s.zone)}, visitors see their own.`], week),
+    part('Hours for meetings', ['Set these wide. Your classes, duties and whatever else is in Google Calendar are taken out by themselves.', make('br'), `Times are for ${cityOf(s.zone)}, visitors see their own.`], night, week),
     part('Only on one date', 'More hours on a single day, also on a day off.', extra, button('Add hours', () => { s.extra.push({ date: '', from: '10:00', to: '12:00', how: 'both' }); drawExtra() }, 'second')),
     part('Days off', 'No meetings on these dates.', off, make('div', { className: 'row' }, make('label', { htmlFor: 'm-off' }, 'Add a date'), date)),
     part('Kinds of meetings', 'People choose one of these first.', types, button('Add a kind', () => { s.types.push({ id: '', name: '', about: '', question: '', lengths: [30], how: 'both', way: 'book', listed: true }); drawTypes(s.types.length - 1); types.lastChild.querySelector('input').focus() }, 'second')),

@@ -53,7 +53,7 @@ function draw(place, says, done) {
   const requests = all.filter((i) => i.kind === 'request' && i.end > now), ahead = all.filter((i) => i.kind === 'meeting' && i.end > now)
   const entry = (i) => { const b = make('button', { type: 'button', className: 'quiet' }, i.kind === 'request' ? 'Answer' : 'Open'); b.onclick = () => look(i, with_); return make('li', {}, make('time', { dateTime: new Date(i.start).toISOString() }, span(i.start, i.end, zone)), make('div', {}, make('p', {}, make('b', {}, i.entry.data.name || i.entry.title), i.entry.data.typeName ? `, ${i.entry.data.typeName}` : ''), make('p', { className: 'read' }, [i.entry.data.detail === i.entry.title ? '' : i.entry.data.detail, i.place].filter(Boolean).join('. ')), b)) }
   place.replaceChildren(...[
-    make('header', { className: 'top' }, make('div', {}, make('h1', {}, title), make('p', { className: 'sum' }, soon ? [soon.start <= now ? `Until ${timeOf(soon.end, zone)}` : `${timeOf(soon.start, zone)} to ${timeOf(soon.end, zone)}`, soon.entry.data?.group, soon.place].filter(Boolean).join(', ') : 'Classes, duties, meetings and your Google calendars, all in one place.')), add),
+    make('header', { className: 'top beside' }, make('div', {}, make('h1', {}, title), make('p', { className: 'sum' }, soon ? [soon.start <= now ? `Until ${timeOf(soon.end, zone)}` : `${timeOf(soon.start, zone)} to ${timeOf(soon.end, zone)}`, soon.entry.data?.group, soon.place].filter(Boolean).join(', ') : 'Classes, duties, meetings and your Google calendars, all in one place.')), add),
     kept ? make('p', { className: 'warn' }, `No connection. This is how it was on ${span(kept, kept, zone).split(' to ')[0]}.`) : null,
     problem ? make('p', { className: 'warn', attributes: { role: 'alert' } }, problem) : null, says,
     requests.length ? make('section', { className: 'asked' }, make('h2', {}, requests.length === 1 ? '1 request waits for your answer' : `${requests.length} requests wait for your answer`), make('ul', { className: 'visits' }, requests.map(entry))) : null,
@@ -86,10 +86,10 @@ function week(all, with_) {
     col.onclick = (e) => { const h = Math.floor((e.clientY - col.getBoundingClientRect().top) / HOUR); edit({ ...with_, date: d, from: `${String(Math.min(22, h)).padStart(2, '0')}:00` }) }
     return col
   }
-  const whole = shown.some((d) => parts.get(d).whole.length)
+  const off = new Set(data.settings.off), whole = shown.some((d) => off.has(d) || parts.get(d).whole.length)
   return make('section', { className: 'week-view', ariaLabel: 'Calendar', attributes: { style: `--days:${shown.length}` } },
     make('div', { className: 'steer' }, make('h2', {}, monthName(at.slice(0, 7))), make('div', { className: 'do' }, back, turn(-7, 'Week before', '‹'), turn(7, 'Next week', '›'), pick)),
     make('div', { className: 'heads' }, head),
-    whole ? make('div', { className: 'whole' }, shown.map((d) => make('div', {}, parts.get(d).whole.map((i) => open(i, { className: `item ${i.kind}` }, i.title))))) : null,
+    whole ? make('div', { className: 'whole' }, shown.map((d) => make('div', {}, off.has(d) ? make('span', { className: 'item off' }, 'No meetings') : null, parts.get(d).whole.map((i) => open(i, { className: `item ${i.kind}` }, i.title))))) : null,
     make('div', { className: 'grid', tabIndex: 0 }, make('div', { className: 'clock' }, Array.from({ length: 24 }, (_, h) => make('span', { style: { top: `${h * HOUR}px` } }, h ? `${String(h).padStart(2, '0')}:00` : ''))), shown.map(column)))
 }

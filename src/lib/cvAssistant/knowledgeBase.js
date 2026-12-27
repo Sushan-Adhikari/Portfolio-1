@@ -165,7 +165,7 @@ export function buildKnowledgeBase() {
     source: 'CV · Contact',
     title: 'Contact Information',
     summary: contactData.methods.map((method) => `${method.label}: ${method.value}`).join(' | '),
-    keywords: ['contact', 'email', 'phone', 'location', 'linkedin', 'github', 'scholar'],
+    keywords: ['contact', 'email', 'location', 'linkedin', 'github', 'scholar'],
     order: 0,
   })
 

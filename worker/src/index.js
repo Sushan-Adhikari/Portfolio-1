@@ -1,5 +1,6 @@
-// The small server behind the portfolio: it counts visits, takes messages, books meetings, and answers the panel.
+// The small server behind the portfolio: it counts visits, takes messages, answers questions, books meetings, and serves the panel.
 import { DurableObject } from 'cloudflare:workers'
+import { ask, mayAsk } from './ask.js'
 import { Counter, Limits, readMessage, sha } from './counter.js'
 import { history, progress, publish, readContent } from './github.js'
 import { connected, google } from './google.js'
@@ -51,6 +52,11 @@ async function answer(request, url, env, origin, later) {
     await book.keep(message, address, spot(request))
     later(book.ring({ title: `Message from ${message.name}`, body: message.subject, part: 'visits', tag: 'message' }))
     return json({ kept: true, mailed: await mail(message, env) })
+  }
+
+  if (path === 'POST /ask') {
+    if (!origin) return json({ message: 'Only the site itself can use this.' }, 403)
+    return ask(request, env, book, read, who(request).address)
   }
 
   if (path === 'GET /times' || url.pathname.startsWith('/meeting')) return meetings(request, url, path, env, book, origin, read, later)
@@ -140,6 +146,7 @@ export class Book extends DurableObject {
   setting(name) { return this.counter.setting(name) }
   set(name, value) { this.counter.set(name, value); this.busy = null }
   mayBook(address) { return this.counter.mayBook(address) }
+  mayAsk(address) { return mayAsk(this.looks, address, Date.now()) }
   mayLook(address) { return this.looks.allow(address, 30, QUARTER, Date.now()) }
   session(id, door) { return this.counter.session(id, door) }
   sessions(door) { return this.counter.sessions(door) }

@@ -11,6 +11,9 @@ flowchart LR
   seen --> db[(SQLite)]
   message --> db
   report --> db
+  chat[Questions] -- "question" --> ask["POST /ask"]
+  ask --> model[Workers AI]
+  ask -- "text of the site" --> page
   meet["/meet/"] -- "free times, booking" --> times["GET /times, POST /meetings"]
   panel -- "password" --> content["GET, PUT /content"]
   times --> script[Google script in the owner's account]
@@ -44,6 +47,19 @@ How it works:
 - `src/slots.js` works out the free times from the hours set in the panel, the calendar, and a gap around everything else. Summer time is followed.
 - The script looks at the calendar once more, under a lock, before it makes an event. So two people cannot get the same time.
 - One address can book eight times a day, everybody together thirty times, and three meetings can be ahead for one email address. Links are not accepted in the topic, because Google sends it to the addresses that were entered.
+
+## The assistant
+
+`POST /ask` answers questions about the site with a language model on Workers AI (`src/ask.js`).
+
+- The model gets the whole text of the site with every question, from `/llms.txt`, which the build writes from `content.json`. It is about 6,000 tokens, so nothing has to be searched for and no part can be missed. A change made in the panel is known here a few minutes after it is published.
+- It is told to say so when the site does not have the answer. The page turns only those addresses into links that are in the content of the site.
+- Of four free models tried in December 2026, Gemma 4 26B did best. In 24 questions it made one mistake, with the length of a job, which is why the text now adds up the time at one place. GLM 4.7 Flash got the same 24 and wrote a poem on request, showed its rules, and claimed a skill that is not on the site. gpt-oss-20b gave no answer to one of eight questions. Mistral Small did not accept the settings used here, so it was not judged.
+- It can still be wrong, and the window says so.
+- One address can ask 12 questions in ten minutes and 40 a day. Workers AI gives 10,000 units a day for free, enough for roughly 150 questions, and then stops until the next day. The page then searches its own text with `../src/lib/cvAssistant`.
+- Questions and answers are not stored.
+
+`npm test` runs without the model, because Workers AI has no local version and needs an account. `../test/assistant.test.mjs` tests everything around it.
 
 ## The panel as an app
 

@@ -1,0 +1,46 @@
+/* The window for questions about the site. */
+.assistant-open { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 1100; display: flex; align-items: center; gap: 0.6rem; min-height: 48px; padding: 0 1.2rem; border: 0; border-radius: 0.6rem; background: var(--link); color: var(--surface); font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; box-shadow: 0 4px 16px rgb(0 0 0 / 0.22); }
+.assistant-open:hover { background: color-mix(in srgb, var(--link) 86%, var(--text-primary)); }
+.assistant [hidden] { display: none; }
+.assistant button:focus-visible, .assistant a:focus-visible, .assistant input:focus-visible { outline: 3px solid var(--primary-500); outline-offset: 2px; }
+.assistant-window { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 1100; display: flex; flex-direction: column; width: 25rem; height: min(36rem, calc(100dvh - var(--header-height) - 3rem)); border: 1px solid var(--border); border-radius: 0.75rem; background: var(--surface); color: var(--text-primary); box-shadow: 0 12px 40px rgb(0 0 0 / 0.28); overflow: hidden; }
+.assistant-window header { display: flex; align-items: center; gap: 0.3rem; padding: 0.4rem 0.4rem 0.4rem 1.1rem; border-bottom: 1px solid var(--border); }
+.assistant-window h2 { margin: 0 auto 0 0; font-size: 1rem; font-weight: 700; }
+.assistant-window header button { min-width: 44px; min-height: 44px; padding: 0 0.7rem; border: 0; border-radius: 0.4rem; background: none; color: var(--text-secondary); font: inherit; font-size: 0.9rem; cursor: pointer; }
+.assistant-window header button:hover { color: var(--text-primary); background: color-mix(in srgb, var(--text-primary) 8%, transparent); }
+.assistant-log { position: relative; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1.1rem; font-size: 0.97rem; line-height: 1.55; }
+.assistant-start > p { color: var(--text-secondary); }
+.assistant-start ul { margin: 0.9rem 0 0; padding: 0; list-style: none; }
+.assistant-start li + li { border-top: 1px solid var(--border); }
+.assistant-start button { width: 100%; min-height: 46px; padding: 0.4rem 0; border: 0; background: none; color: var(--link); font: inherit; font-weight: 500; text-align: left; cursor: pointer; }
+.assistant-start button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.assistant-turn + .assistant-turn { margin-top: 1.5rem; }
+.assistant-turn:last-child:not(:first-child) { min-height: calc(100% - 0.5rem); }
+.assistant-question { width: fit-content; max-width: 88%; margin: 0 0 0.8rem auto; padding: 0.5rem 0.85rem; border-radius: 0.7rem 0.7rem 0.15rem; background: color-mix(in srgb, var(--link) 14%, transparent); overflow-wrap: anywhere; }
+.assistant-answer { overflow-wrap: anywhere; }
+.assistant-answer > * + * { margin-top: 0.65rem; }
+.assistant-answer ul { margin-bottom: 0; padding-left: 1.1rem; list-style: disc; }
+.assistant-answer li + li { margin-top: 0.3rem; }
+.assistant-answer a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+.assistant-answer small, .assistant-window form small { display: block; font-size: 0.8rem; line-height: 1.4; color: var(--text-secondary); }
+.assistant-wait { color: var(--text-secondary); }
+.assistant-wait span { display: inline-flex; gap: 3px; margin-left: 5px; }
+.assistant-wait span i { width: 4px; height: 4px; border-radius: 50%; background: currentcolor; animation: assistant-wait 1.1s infinite; }
+.assistant-wait span i:nth-child(2) { animation-delay: 0.15s; }
+.assistant-wait span i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes assistant-wait { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .assistant-wait span i { animation: none; } }
+.assistant-window form { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; padding: 0.8rem 1.1rem 0.9rem; border-top: 1px solid var(--border); }
+.assistant-window form small { grid-column: 1 / -1; }
+.assistant-window input { min-width: 0; min-height: 46px; padding: 0 0.8rem; border: 1px solid var(--text-muted); border-radius: 0.5rem; background: var(--surface); color: var(--text-primary); font: inherit; font-size: 1rem; }
+.assistant-window form button { min-width: 4.2rem; min-height: 46px; border: 0; border-radius: 0.5rem; background: var(--link); color: var(--surface); font: inherit; font-weight: 600; cursor: pointer; }
+.assistant-window form button:disabled { background: color-mix(in srgb, var(--text-primary) 14%, transparent); color: var(--text-secondary); cursor: default; }
+.back-to-top { bottom: 5.4rem; right: 1.5rem; width: 48px; height: 48px; border: 1px solid var(--border); border-radius: 0.6rem; background: var(--surface); color: var(--link); font-size: 1rem; }
+
+@media (max-width: 640px) {
+  .assistant-open { right: 1rem; bottom: 1rem; width: 52px; height: 52px; padding: 0; justify-content: center; border-radius: 50%; font-size: 1.15rem; }
+  .assistant-open span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .assistant-window { inset: auto 0 0; width: auto; height: min(40rem, calc(100dvh - 4rem)); border-width: 1px 0 0; border-radius: 0.9rem 0.9rem 0 0; }
+  .assistant-open.aside { visibility: hidden; }
+  .back-to-top { right: 1rem; bottom: 4.8rem; width: 52px; height: 52px; border-radius: 50%; }
+}

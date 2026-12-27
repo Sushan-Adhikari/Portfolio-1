@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { facts } from '../src/lib/facts.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const ssrEntry = resolve(root, 'dist-ssr/entry-server.js')
@@ -28,6 +29,9 @@ if (!rootDiv.test(html)) {
 
 html = html.replace(rootDiv, `<div id="root">${appHtml}</div>`)
 writeFileSync(indexPath, html)
+
+// The same content as plain text, for AI tools and for the assistant on the server
+writeFileSync(resolve(root, 'dist/llms.txt'), facts(JSON.parse(readFileSync(resolve(root, 'src/data/content.json'), 'utf8'))))
 
 // Drop the SSR-only output so it is never deployed.
 rmSync(resolve(root, 'dist-ssr'), { recursive: true, force: true })

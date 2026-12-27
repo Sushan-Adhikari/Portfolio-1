@@ -5,6 +5,8 @@
   "compatibility_date": "2026-10-01",
   "durable_objects": { "bindings": [{ "name": "BOOK", "class_name": "Book" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Book"] }],
+  // the language model behind the assistant, within the free allowance of Workers AI
+  "ai": { "binding": "AI" },
   "vars": {
     // pages that may use this server, separated by spaces
     "ORIGINS": "https://www.sushanadhikari.com.np https://sushanadhikari.com.np",

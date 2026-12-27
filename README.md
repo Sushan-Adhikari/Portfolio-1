@@ -2,7 +2,7 @@
 
 The source of [sushanadhikari.com.np](https://www.sushanadhikari.com.np), my website. React, Vite and Tailwind, rendered to plain HTML when it is built, so it can be read without JavaScript.
 
-The CV assistant answers questions from the text of the site. It is a small search over `src/data/content.json`, not a language model, and sends nothing anywhere.
+"Ask about my work" answers questions with a language model that is given the text of this site and nothing else. The question goes to my server and to Workers AI at Cloudflare, and is not stored. When the model is not available, the page searches its own text instead. [`worker/README.md`](worker/README.md) says how it was tested and where it fails. The same text is at [`/llms.txt`](https://www.sushanadhikari.com.np/llms.txt) for other AI tools.
 
 ## Run it
 

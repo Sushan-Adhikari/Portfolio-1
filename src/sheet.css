@@ -620,19 +620,6 @@
   overflow-wrap: anywhere;
 }
 
-/* Bottom right, clear of the hero's social links; back-to-top sits above it. */
-.cv-chatbot {
-  left: auto;
-  right: var(--space-6);
-  align-items: flex-end;
-}
-
-.back-to-top {
-  right: var(--space-6);
-  bottom: calc(var(--space-6) + 64px);
-  width: 48px;
-  height: 48px;
-}
 
 /* ---------- Smaller screens ---------- */
 @media (max-width: 1024px) {

@@ -24,9 +24,13 @@ describe('buildStrictAnswer', () => {
     assert.match(answer, /adhikarisushan481@gmail\.com/)
   })
 
+  it('has no phone number to give away', () => {
+    for (const question of ['What is his phone number?', 'Only phone please', 'contact details']) assert.doesNotMatch(buildStrictAnswer(question, kb).answer, /\+?\d[\d -]{8,}/)
+  })
+
   it('greets without inventing sources', () => {
     const res = buildStrictAnswer('hi', kb)
-    assert.match(res.answer, /CV Assistant/)
+    assert.match(res.answer, /I can help with his research/)
     assert.deepEqual(res.citations, [])
   })
 

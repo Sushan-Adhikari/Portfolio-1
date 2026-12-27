@@ -26,7 +26,7 @@ export const QUICK_QUESTIONS = [
   'Which company did Sushan co-found?',
   'What are Sushan\'s research publications?',
   'What is Sushan\'s latest experience?',
-  'Only email please.',
+  'What is his email address?',
   'How long did he work at KyraWorks?',
   'Take me to portfolio section.',
 ]
@@ -250,7 +250,7 @@ export function buildStrictAnswer(question, knowledgeBase) {
   if (GREETING_REGEX.test(normalizedQuestion)) {
     return {
       answer:
-        "Hey, I’m Sushan’s CV Assistant. I can help with his research, experience, projects, skills, certifications, and contact details.",
+        "Hello. I can help with his research, experience, projects, skills, certifications, and contact details.",
       citations: [],
     }
   }
@@ -286,7 +286,7 @@ export function buildStrictAnswer(question, knowledgeBase) {
 
   if (normalizedQuestion === 'only') {
     return {
-      answer: 'Specify what you want only: email, phone, or location.',
+      answer: 'Specify what you want only: email or location.',
       citations: [],
     }
   }
@@ -413,7 +413,7 @@ export function buildStrictAnswer(question, knowledgeBase) {
   if (containsAny(normalizedQuestion, ['download cv', 'view cv', 'resume', 'curriculum vitae'])) {
     return {
       answer:
-        "You can access Sushan's CV at /Sushan_Adhikari_CV.pdf. In the hero section, the main button opens it and the round icon downloads it directly.",
+        "You can access Sushan's CV at /Sushan_Adhikari_CV.pdf.",
       citations: ['Portfolio · CV File'],
     }
   }

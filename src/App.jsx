@@ -1,6 +1,6 @@
 import Footer from './components/Footer'
 import Navbar from './components/Navbar'
-import CVChatbot from './components/CVChatbot'
+import Assistant from './components/Assistant'
 import { useBackToTop } from './hooks/useBackToTop'
 import {
   aboutData,
@@ -59,7 +59,7 @@ function App() {
       </main>
 
       <Footer links={navLinks} moreLinks={secondaryLinks} social={contactData.social} emails={emails} />
-      <CVChatbot />
+      <Assistant aside={!showBackToTop} />
 
       <button
         className={`back-to-top${showBackToTop ? ' show visible' : ''}`}

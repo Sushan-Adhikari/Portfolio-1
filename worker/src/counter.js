@@ -74,6 +74,8 @@ export class Counter {
       'CREATE TABLE IF NOT EXISTS salt (day INTEGER PRIMARY KEY, value TEXT NOT NULL)',
       'CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)',
       'CREATE TABLE IF NOT EXISTS booked (at INTEGER NOT NULL, person TEXT NOT NULL)', // only to limit how often somebody can book
+      'CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, name TEXT NOT NULL, at INTEGER NOT NULL, used INTEGER NOT NULL, door TEXT NOT NULL)',
+      'CREATE TABLE IF NOT EXISTS pushes (endpoint TEXT PRIMARY KEY, session TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL)',
     ]) sql.exec(statement)
   }
   all(query, ...values) { return this.sql.exec(query, ...values).toArray() }
@@ -134,15 +136,37 @@ export class Counter {
   setting(name) { const [r] = this.all('SELECT value FROM settings WHERE name = ?', name); return r ? JSON.parse(r.value) : null }
   set(name, value) { this.sql.exec('INSERT INTO settings VALUES (?, ?) ON CONFLICT DO UPDATE SET value = excluded.value', name, JSON.stringify(value)) }
 
-  /** Three attempts a day for one person, twenty for everybody. Counts this one. */
+  /** Eight attempts a day for one address, because a whole campus can share one, and thirty for everybody. Counts this one. */
   async mayBook(address) {
     const now = this.now(), person = await this.person(address, 'booking')
     this.sql.exec('DELETE FROM booked WHERE at < ?', now - DAY)
     const [n] = this.all('SELECT COUNT(*) AS everyone, COALESCE(SUM(person = ?), 0) AS mine FROM booked', person)
-    if (n.mine >= 3 || n.everyone >= 20) return false
+    if (n.mine >= 8 || n.everyone >= 30) return false
     this.sql.exec('INSERT INTO booked VALUES (?, ?)', now, person)
     return true
   }
+
+  // ---- the owner's devices ----
+  // A device keeps a random word instead of the password. Only its hash is stored, together with a hash of the
+  // password it was made with, so a new password signs every device out.
+
+  async startSession(name, door) {
+    const word = Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, '0')).join(''), now = this.now()
+    this.sql.exec('INSERT INTO sessions VALUES (?, ?, ?, ?, ?)', await sha(word), text(name, 40) || 'Browser', now, now, door)
+    return word
+  }
+  /** The session with this hash, or null. Sessions that were not used for half a year are over. */
+  session(id, door) {
+    const now = this.now(), [s] = this.all('SELECT id, used FROM sessions WHERE id = ? AND door = ? AND used > ?', id, door, now - 180 * DAY)
+    if (s && s.used < now - HOUR) this.sql.exec('UPDATE sessions SET used = ? WHERE id = ?', now, id)
+    return s?.id ?? null
+  }
+  sessions(door) { return this.all('SELECT s.id, s.name, s.at, s.used, EXISTS (SELECT 1 FROM pushes p WHERE p.session = s.id) AS rings FROM sessions s WHERE door = ? ORDER BY used DESC', door).map((s) => ({ ...s, rings: Boolean(s.rings) })) }
+  endSession(id) { this.sql.exec('DELETE FROM pushes WHERE session = ?', id); this.sql.exec('DELETE FROM sessions WHERE id = ?', id) }
+
+  addPush(session, { endpoint, p256dh, auth }) { this.sql.exec('DELETE FROM pushes WHERE session = ?', session); this.sql.exec('INSERT OR REPLACE INTO pushes VALUES (?, ?, ?, ?)', endpoint, session, p256dh, auth) }
+  removePush(endpoint) { this.sql.exec('DELETE FROM pushes WHERE endpoint = ?', endpoint) }
+  pushes(session = '') { return this.all("SELECT * FROM pushes WHERE ? = '' OR session = ?", session, session) }
 
   // ---- the panel ----
 
@@ -177,6 +201,8 @@ export class Counter {
     const old = this.now() - KEEP_DAYS * DAY
     this.sql.exec('DELETE FROM events WHERE visit IN (SELECT id FROM visits WHERE at < ?)', old)
     this.sql.exec('DELETE FROM visits WHERE at < ?', old)
+    this.sql.exec('DELETE FROM pushes WHERE session IN (SELECT id FROM sessions WHERE used < ?)', this.now() - 180 * DAY)
+    this.sql.exec('DELETE FROM sessions WHERE used < ?', this.now() - 180 * DAY)
     this.sql.exec('DELETE FROM salt WHERE day < ?', Math.floor(this.now() / DAY))
   }
 }

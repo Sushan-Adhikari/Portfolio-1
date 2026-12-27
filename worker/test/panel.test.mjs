@@ -2,9 +2,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { after, before, test } from 'node:test'
-import { USUAL } from '../src/slots.js'
+import { local, moment, nextDate, USUAL, weekday } from '../src/slots.js'
 import { startGitHub } from './github.mjs'
 import { startGoogle } from './google.mjs'
+import { startPhone } from './phone.mjs'
 import { start, stopAll } from './start.mjs'
 
 const SITE = 'https://www.sushanadhikari.com.np', PASSWORD = 'only for this test', KEY = 'k'.repeat(40), REPO = 'someone/site', TOKEN = 'pretend'
@@ -13,7 +14,7 @@ let google, github, base, bare
 before(async () => {
   [google, github] = await Promise.all([startGoogle(KEY), startGitHub(TOKEN, REPO, TEXT)])
   ;[base, bare] = await Promise.all([
-    start(8797, { PANEL_PASSWORD: PASSWORD, TURNSTILE_SECRET: '1x0000000000000000000000000000000AA', GOOGLE_SCRIPT_URL: google.url, GOOGLE_SCRIPT_KEY: KEY, GITHUB_TOKEN: TOKEN, GITHUB_REPO: REPO, GITHUB_API: github.url }),
+    start(8797, { PANEL_PASSWORD: PASSWORD, TURNSTILE_SECRET: '1x0000000000000000000000000000000AA', GOOGLE_SCRIPT_URL: google.url, GOOGLE_SCRIPT_KEY: KEY, GITHUB_TOKEN: TOKEN, GITHUB_REPO: REPO, GITHUB_API: github.url, PUSH_PLAIN: 'yes' }),
     start(8798, { PANEL_PASSWORD: PASSWORD }),
   ])
 })
@@ -23,63 +24,166 @@ const call = async (method, path, body, { panel = false, at = base, headers = {}
   const r = await fetch(at + path, { method, body: body && JSON.stringify(body), headers: { Origin: SITE, 'User-Agent': 'test', ...(panel ? { Authorization: `Bearer ${PASSWORD}` } : {}), ...headers } })
   return { status: r.status, body: await r.json() }
 }
-const owner = { panel: true }, always = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((d) => [d, [['10:00', '18:00']]]))
-const guest = { length: 30, name: 'Asha', email: 'asha@example.com', topic: 'Your paper on translation', zone: 'Europe/Berlin', token: 'XXXX.DUMMY.TOKEN.XXXX' }
+const owner = { panel: true }, always = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((d) => [d, [['10:00', '18:00', 'both']]]))
+const guest = { type: 'project-supervision', how: 'online', length: 30, name: 'Asha', email: 'asha@example.com', others: [], detail: 'Crop prices', note: '', zone: 'Europe/Berlin', token: 'XXXX.DUMMY.TOKEN.XXXX' }
+const times = async (kind = 'online 30', path = '/times') => (await call('GET', path)).body.times[kind]
+const until = async (what) => { for (let i = 0; i < 80; i++) { const v = what(); if (v) return v; await new Promise((r) => setTimeout(r, 200)) } throw new Error(`waited in vain for ${what}`) }
+const ZONE = 'Asia/Kathmandu', inDays = (n) => nextDate(local(Date.now(), ZONE)[0], n)
 
 test('nothing is offered before the owner turns it on, and everything of the owner needs the password', async () => {
   assert.deepEqual((await call('GET', '/meetings')).body, { on: false })
   assert.equal((await call('GET', '/times')).body.on, false)
   assert.equal((await call('POST', '/meetings', { ...guest, start: Date.now() })).status, 503)
-  for (const [m, p] of [['GET', '/schedule'], ['PUT', '/schedule'], ['DELETE', `/schedule/${'a'.repeat(32)}`], ['GET', '/content'], ['PUT', '/content'], ['GET', '/content/history'], ['GET', '/report']]) assert.equal((await call(m, p, m === 'PUT' ? {} : undefined)).status, 401, `${m} ${p}`)
   assert.equal((await call('GET', '/schedule', undefined, { ...owner, at: bare })).body.connected, false)
   assert.equal((await call('PUT', '/schedule', { ...USUAL, on: true }, { ...owner, at: bare })).status, 400)
   assert.equal((await call('GET', '/content', undefined, { ...owner, at: bare })).body.missing, true)
+  const id = 'a'.repeat(32)
+  for (const [n, [m, p]] of [['GET', '/schedule'], ['PUT', '/schedule'], ['GET', '/schedule/classes'], ['POST', '/schedule/entries'], ['PUT', `/schedule/entries/${id}`], ['DELETE', `/schedule/entries/${id}`], ['POST', `/schedule/entries/${id}/accept`], ['POST', '/session'], ['GET', '/sessions'], ['DELETE', `/sessions/${id}${id}`], ['PUT', '/push'], ['POST', '/push/test'], ['GET', '/content'], ['PUT', '/content'], ['GET', '/content/history'], ['GET', '/report']].entries()) assert.equal((await call(m, p, m === 'GET' ? undefined : {}, { at: bare })).status, n < 10 ? 401 : 429, `${m} ${p}`)
+  assert.equal((await call('GET', '/report', undefined, { ...owner, at: bare })).status, 429, 'after ten wrong ones even the right one waits')
 })
 
-test('a visitor books a free time, it is in the calendar, and the time is gone', async () => {
-  assert.equal((await call('PUT', '/schedule', { ...USUAL, on: true, week: always, gap: 0, most: 2 }, owner)).status, 200)
+test('a team books a free time: all are invited, the note is only for the owner, and the time is gone', async () => {
+  assert.equal((await call('PUT', '/schedule', { ...USUAL, on: true, week: always, gap: 0, most: 4 }, owner)).status, 200)
   assert.deepEqual((await call('GET', '/meetings')).body, { on: true })
-  const before = (await call('GET', '/times')).body.times[0].starts, [start, next] = before
+  const { free: [start, next] } = await times()
   assert.equal((await call('POST', '/meetings', { ...guest, start: start + 60e3 })).status, 409, 'not one of the times')
   assert.equal((await call('POST', '/meetings', { ...guest, start, token: '' })).status, 403)
-  const made = await call('POST', '/meetings', { ...guest, start })
+  const made = await call('POST', '/meetings', { ...guest, start, others: ['bibek@example.com'], note: 'We are stuck with the data.' })
   assert.equal(made.status, 201)
-  assert.equal(made.body.meeting.meet, 'https://meet.google.com/abc-defg-hij')
+  assert.deepEqual([made.body.meeting.meet, made.body.meeting.people, made.body.meeting.waiting], ['https://meet.google.com/abc-defg-hij', 2, false])
   const event = google.events.get(made.body.meeting.id)
-  assert.equal(event.summary, 'Sushan Adhikari and Asha')
-  assert.match(event.description, /\/meet\/\?m=[a-v0-9]{32}$/)
-  assert.deepEqual([google.mails.length, google.mails[0].replyTo], [1, 'asha@example.com'])
-  const now = (await call('GET', '/times')).body.times[0].starts
-  assert.ok(!now.includes(start) && now.includes(next))
-  const open = await call('GET', '/times')
-  assert.ok(open.body.times[0].taken.includes(start))
-  assert.doesNotMatch(JSON.stringify(open.body), /Asha|translation|meet\.google/, 'visitors only learn that a time is taken')
+  assert.equal(event.summary, 'Project supervision: Asha and Sushan Adhikari')
+  assert.match(event.description, /^Crop prices\n\n.*\/meet\/\?m=[a-v0-9]{32}$/)
+  assert.doesNotMatch(event.description, /stuck/, 'the note is not in the invitation')
+  assert.deepEqual(google.told.at(-1), { what: 'new', title: event.summary, to: ['asha@example.com', 'bibek@example.com'] })
+  assert.deepEqual([google.mails.length, google.mails[0].to, google.mails[0].replyTo], [1, 'owner@example.com', 'asha@example.com'])
+  assert.match(google.mails[0].body, /Note for you:\nWe are stuck with the data\./)
+  const now = await times()
+  assert.ok(!now.free.includes(start) && now.taken.includes(start) && now.free.includes(next))
   assert.equal((await call('POST', '/meetings', { ...guest, start })).status, 409)
-  const { meetings } = (await call('GET', '/schedule', undefined, owner)).body
-  assert.deepEqual(meetings.map((m) => [m.name, m.email, m.topic, m.zone]), [['Asha', 'asha@example.com', 'Your paper on translation', 'Europe/Berlin']])
+  const { entries } = (await call('GET', '/schedule', undefined, owner)).body
+  assert.deepEqual(entries.map((m) => [m.kind, m.data.name, m.data.note, m.data.zone]), [['meeting', 'Asha', 'We are stuck with the data.', 'Europe/Berlin']])
 })
 
-test('something new in the calendar wins, even when the page still offered the time', async () => {
-  const { starts } = (await call('GET', '/times')).body.times[0], start = starts.at(-1)
-  google.other.push([start, start + 30 * 60e3])
+test('the owner sees the whole calendar, visitors only free and busy', async () => {
+  const { free } = await times(), start = free.at(-1)
+  google.other.push([start, start + 30 * 60e3, 'Dentist'])
   const late = await call('POST', '/meetings', { ...guest, start })
-  assert.deepEqual([late.status, late.body.taken], [409, true])
-  assert.ok(!(await call('GET', '/times')).body.times[0].starts.includes(start))
+  assert.deepEqual([late.status, late.body.taken], [409, true], 'something new in the calendar wins')
+  const open = (await call('GET', '/times')).body
+  assert.ok(open.times['online 30'].taken.includes(start))
+  assert.doesNotMatch(JSON.stringify(open), /Asha|Crop|Dentist|meet\.google/)
+  const mine = (await call('GET', `/schedule?from=${start - 864e5}&to=${start + 864e5}`, undefined, owner)).body.others.find((o) => o.title === 'Dentist')
+  assert.deepEqual([mine.from, mine.note, mine.blocks], [start, 'Bring the card', true])
 })
 
 test('guests see and cancel only their own meeting, by its secret name', async () => {
   const id = [...google.events.keys()][0]
   assert.equal((await call('GET', `/meetings/${id}`)).body.meeting.name, 'Asha')
+  assert.doesNotMatch(JSON.stringify((await call('GET', `/meetings/${id}`)).body), /stuck/)
   assert.equal((await call('GET', `/meetings/${'a'.repeat(32)}`)).status, 404)
   assert.equal((await call('DELETE', `/meetings/${id}`)).body.cancelled, true)
-  assert.match(google.mails.at(-1).subject, /^Cancelled: Asha/)
+  assert.equal(google.told.at(-1).what, 'cancelled')
+  await until(() => /^Cancelled: Asha/.test(google.mails.at(-1).subject))
   assert.equal((await call('GET', `/meetings/${id}`)).status, 404)
-  assert.equal((await call('GET', '/schedule', undefined, owner)).body.meetings.length, 0)
+  assert.equal((await call('GET', '/schedule', undefined, owner)).body.entries.length, 0)
 })
 
-test('one person cannot fill the calendar', async () => {
-  const { starts } = (await call('GET', '/times')).body.times[0], all = []
-  for (const i of [20, 40, 60]) all.push((await call('POST', '/meetings', { ...guest, email: `a${i}@example.com`, start: starts[i] })).status)
+test('an invitation to an event waits for the owner, who accepts one and declines another', async () => {
+  const wish = { ...guest, type: 'event-invitation', how: 'person', detail: 'IT Meet 2027', others: ['c@example.com'], date: inDays(20), time: '14:00', length: 120, place: 'CV Raman Hall', zone: ZONE }
+  const told = google.told.length, first = (await call('POST', '/meetings', wish)).body.meeting, start = first.start
+  assert.deepEqual([first.waiting, google.told.length], [true, told], 'nobody is invited yet')
+  assert.ok((await times()).free.includes(start), 'and the time stays free')
+  const yes = await call('POST', `/schedule/entries/${first.id}/accept`, { say: 'I look forward to it.' }, owner)
+  assert.deepEqual([yes.body.entry.kind, yes.body.entry.place, yes.body.entry.meet, yes.body.mailed], ['meeting', 'CV Raman Hall', '', true])
+  assert.deepEqual(google.told.at(-1), { what: 'changed', title: 'Invitation to an event: Asha and Sushan Adhikari', to: ['asha@example.com', 'c@example.com'] })
+  assert.deepEqual([google.mails.at(-1).to, google.mails.at(-1).body], ['asha@example.com,c@example.com', 'I look forward to it.\n\nSushan Adhikari'])
+  assert.ok((await times()).taken.includes(start))
+  assert.equal((await call('POST', `/schedule/entries/${first.id}/accept`, {}, owner)).status, 409)
+  const second = (await call('POST', '/meetings', { ...wish, date: inDays(21) })).body.meeting
+  assert.equal((await call('DELETE', `/schedule/entries/${second.id}`, { say: 'I have exams that day.' }, owner)).body.mailed, true)
+  assert.match(google.mails.at(-1).body, /^Hello Asha,\n\nI have exams that day\.\n\nThis is about: Invitation to an event, /)
+  await call('DELETE', `/schedule/entries/${first.id}`, {}, owner)
+})
+
+test('the owner makes a meeting and moves it, and everybody is told', async () => {
+  const entry = { kind: 'meeting', title: 'Paper draft', how: 'person', place: '', date: inDays(5), from: '11:00', to: '12:00', guests: ['prof@example.edu'], note: 'Bring the plots' }
+  const { body: { entry: made } } = await call('POST', '/schedule/entries', entry, owner)
+  assert.deepEqual([made.place, made.meet], [USUAL.place, ''])
+  assert.deepEqual([google.told.at(-1).what, google.told.at(-1).to], ['new', ['prof@example.edu']])
+  assert.ok((await times()).taken.includes(moment(inDays(5), '11:00', ZONE)))
+  const moved = await call('PUT', `/schedule/entries/${made.id}`, { ...entry, how: 'online', from: '15:00', to: '16:00', say: 'I have to guard an exam.' }, owner)
+  assert.deepEqual([moved.body.entry.start, moved.body.entry.meet], [moment(inDays(5), '15:00', ZONE), 'https://meet.google.com/abc-defg-hij'])
+  assert.equal(google.told.at(-1).what, 'changed')
+  assert.deepEqual([google.mails.at(-1).to, google.mails.at(-1).subject], ['prof@example.edu', 'New time: Paper draft'])
+  assert.ok((await times()).free.includes(moment(inDays(5), '11:00', ZONE)), 'the old time is free again')
+  assert.equal((await call('GET', `/meetings/${made.id}`)).body.meeting.title, 'Paper draft')
+})
+
+test('classes repeat every week, block their time, and can be left out once', async () => {
+  const date = inDays(3), entry = { kind: 'class', title: 'COMP 307', group: 'CE 3rd year', block: '9', room: '204', teacher: 'Prof. Rai', date, from: '10:00', to: '11:00', days: [weekday(date)], until: inDays(60) }
+  const { body } = await call('POST', '/schedule/entries', entry, owner)
+  assert.match(body.entry.rule, /^RRULE:FREQ=WEEKLY/)
+  assert.equal((await call('GET', '/schedule/classes', undefined, owner)).body.classes.length, 1)
+  const all = (await call('GET', '/schedule', undefined, owner)).body.entries.filter((e) => e.kind === 'class')
+  assert.ok(all.length >= 8 && all.every((e) => e.of === body.entry.id && e.place === 'Block 9, Room 204' && e.data.group === 'CE 3rd year'))
+  const [first, second] = all
+  assert.ok(!(await times()).free.includes(first.start))
+  assert.equal((await call('DELETE', `/schedule/entries/${first.id}`, {}, owner)).body.removed, true)
+  const now = await times()
+  assert.ok(now.free.includes(first.start) && !now.free.includes(second.start))
+  assert.equal((await call('GET', `/meetings/${second.id}`)).status, 404, 'visitors cannot look at classes')
+  assert.equal((await call('GET', `/meetings/${body.entry.id}`)).status, 404)
+  assert.equal((await call('DELETE', `/meetings/${body.entry.id}`)).status, 404)
+  assert.equal(google.events.get(body.entry.id).status, 'confirmed')
+})
+
+test('a kind that is not listed has its own link, and some kinds wait for a yes', async () => {
+  const types = USUAL.types.map((t) => (t.id === 'career-advice' ? { ...t, listed: false } : t.id === 'something-else' ? { ...t, how: 'person' } : t))
+  await call('PUT', '/schedule', { ...USUAL, on: true, week: always, gap: 0, most: 4, types }, owner)
+  assert.ok(!(await call('GET', '/times')).body.types.some((t) => t.id === 'career-advice'))
+  assert.deepEqual((await call('GET', '/times?for=career-advice')).body.types.map((t) => t.id), ['career-advice'])
+  const { free } = await times('person 30'), start = free[9]
+  const asked = await call('POST', '/meetings', { ...guest, type: 'something-else', how: 'person', email: 'd@example.com', start })
+  assert.deepEqual([asked.body.meeting.waiting, asked.body.meeting.place], [true, USUAL.place])
+  assert.ok((await times('person 30')).taken.includes(start), 'the time is held until the answer')
+  assert.equal((await call('POST', '/meetings', { ...guest, type: 'something-else', how: 'online', start: free[12] })).status, 400)
+})
+
+test('a device stays signed in, gets notifications, and can be signed out from elsewhere', async () => {
+  const phone = await startPhone()
+  try {
+    const { session } = (await call('POST', '/session', { name: 'Phone' }, owner)).body, me = { headers: { Authorization: `Bearer ${session}` } }
+    assert.equal((await call('POST', '/session', { name: 'Another' }, me)).status, 401, 'only the password opens new ones')
+    assert.equal((await call('PUT', '/push', phone.address, owner)).status, 409, 'the password alone is not a device')
+    assert.equal((await call('PUT', '/push', { ...phone.address, endpoint: 'file:///etc/passwd' }, me)).status, 400)
+    assert.equal((await call('PUT', '/push', phone.address, me)).status, 200)
+    assert.equal((await call('POST', '/push/test', {}, me)).body.sent, 1)
+    const { sessions, key } = (await call('GET', '/sessions', undefined, me)).body
+    assert.deepEqual([sessions[0].name, sessions[0].here, sessions[0].rings], ['Phone', true, true])
+    assert.deepEqual([phone.got[0].title, phone.got[0].signed, phone.got[0].key, phone.got[0].claims.sub], ['It works', true, key, SITE])
+    const { free } = await times(), { body: { meeting } } = await call('POST', '/meetings', { ...guest, email: 'e@example.com', name: 'Émile', start: free[20] })
+    await until(() => phone.got.some((g) => g.title === 'New meeting: Émile'))
+    // somebody declines in Google, which the server finds when it looks next: right after any change
+    await new Promise((r) => setTimeout(r, 4500))
+    google.events.get(meeting.id).attendees[0].responseStatus = 'declined'
+    // and a meeting begins in ten minutes, so its reminder is due
+    const soon = local(Date.now() + 10 * 60e3, ZONE), end = local(Date.now() + 40 * 60e3, ZONE)
+    const today = soon[0] === end[0] && (await call('POST', '/schedule/entries', { kind: 'meeting', title: 'Stand-up', how: 'online', date: soon[0], from: soon[1], to: end[1], guests: [] }, owner)).status === 201
+    if (!today) await call('PUT', '/schedule', { ...(await call('GET', '/schedule', undefined, owner)).body.settings }, owner)
+    await until(() => phone.got.some((g) => g.title === 'Declined: Émile'))
+    if (today) { const r = await until(() => phone.got.find((g) => g.title === `At ${soon[1]}: Stand-up`)); assert.equal(r.link, 'https://meet.google.com/abc-defg-hij') }
+    phone.leave()
+    await call('POST', '/push/test', {}, me)
+    assert.equal((await call('GET', '/sessions', undefined, owner)).body.sessions[0].rings, false, 'an address that is gone is forgotten')
+    assert.equal((await call('DELETE', `/sessions/${sessions[0].id}`, undefined, owner)).status, 200)
+    assert.equal((await call('GET', '/report', undefined, me)).status, 401)
+  } finally { phone.stop() }
+})
+
+test('one address cannot fill the calendar', async () => {
+  const { free } = await times(), all = []
+  for (let i = 0; i < 7; i++) all.push((await call('POST', '/meetings', { ...guest, email: `a${i}@example.com`, start: free[30 + 3 * i] })).status)
   assert.ok(all.includes(429), all.join())
 })
 
@@ -90,7 +194,7 @@ test('a message arrives by mail with its subject', async () => {
 })
 
 test('the script refuses a wrong key', async () => {
-  const r = await fetch(google.url, { method: 'POST', body: JSON.stringify({ key: 'x'.repeat(40), action: 'list' }) })
+  const r = await fetch(google.url, { method: 'POST', body: JSON.stringify({ key: 'x'.repeat(40), action: 'look' }) })
   assert.deepEqual(await r.json(), { error: 'key' })
 })
 

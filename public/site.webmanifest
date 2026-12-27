@@ -1,10 +1,10 @@
 {
-  "name": "Sushan Adhikari — AI/ML Engineer",
+  "name": "Sushan Adhikari, AI/ML Engineer",
   "short_name": "Sushan Adhikari",
-  "description": "Portfolio of Sushan Adhikari: AI/ML, NLP, Computer Vision, and MLOps — CV, research, startups, and projects.",
+  "description": "Portfolio of Sushan Adhikari: AI/ML, NLP, computer vision and MLOps. CV, research, startups and projects.",
   "start_url": "/",
   "scope": "/",
-  "display": "standalone",
+  "display": "browser",
   "theme_color": "#0ea5e9",
   "background_color": "#ffffff",
   "icons": [

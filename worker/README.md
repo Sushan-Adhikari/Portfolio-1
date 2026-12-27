@@ -22,13 +22,33 @@ flowchart LR
 
 ## Meetings
 
-`google/Code.gs` runs as an Apps Script in the Google account of the owner and only answers to a key that the server knows. It says when the owner is busy, makes the event with a Meet link, and Google sends the invitation. The calendar is the only place where meetings are kept: what is moved or deleted there is moved or deleted here.
+`google/Code.gs` runs as an Apps Script in the Google account of the owner and only answers to a key that the server knows. The calendar is the only place where meetings are kept: what is moved or deleted there is moved or deleted here.
+
+What visitors can do at `/meet/`:
+
+- They choose a kind of meeting, online or in person, a length and a free time. A link such as `/meet/?for=career-advice` opens one kind directly, also when it is not in the list.
+- A kind is booked at once, or waits for the owner's yes, or lets the visitor name the time and place, for invitations to events. Nobody is invited before the yes.
+- They can add up to eight people, who all get the invitation. The note is only for the owner.
+- They see free and busy, never why. What is in the calendar only leaves the Google account when the owner is signed in.
+- With the address in the invitation they can look at the meeting and cancel it. It holds 160 random bits.
+
+What the owner can do in the panel:
+
+- See everything in one calendar: classes, duties, meetings, requests, and all calendars that are ticked in Google Calendar.
+- Enter a class with its group, block and room for a whole semester, leave out a single one, or enter an exam duty. These times are then busy for visitors.
+- Make a meeting, move it, or cancel it, with a message. Google tells everybody.
+
+How it works:
 
 - `src/slots.js` works out the free times from the hours set in the panel, the calendar, and a gap around everything else. Summer time is followed.
-- Visitors see free and busy times within these hours. What makes a time busy never leaves the Google account.
-- The script looks at the calendar once more, under a lock, before it makes the event. So two people cannot get the same time.
-- A guest can look at and cancel a meeting with the address in the invitation. It holds 160 random bits.
-- One person can book three times a day, everybody together twenty times. Links are not accepted in the topic, because Google sends it to the address that was entered.
+- The script looks at the calendar once more, under a lock, before it makes an event. So two people cannot get the same time.
+- One address can book eight times a day, everybody together thirty times, and three meetings can be ahead for one email address. Links are not accepted in the topic, because Google sends it to the addresses that were entered.
+
+## The panel as an app
+
+Each device signs in once with the password and then keeps a random word, of which the server stores only a hash. A device can be signed out from another one, and a new password signs out all of them.
+
+Notifications go through the push service of the browser and are encrypted for the one device (`src/push.js`, after RFC 8291 and RFC 8292). The server makes its own keys for this. While a device wants notifications, the server looks at the calendar every quarter of an hour, tells when somebody has declined, and reminds before meetings and classes. Without a connection, the app shows the calendar as it was last seen.
 
 ## Editing the site
 
@@ -53,7 +73,7 @@ Known bots are left out. Visits are deleted after 400 days, messages when you de
 
 ```sh
 npm install
-npm test          # 30 tests. The real server runs with a pretend Google and GitHub, so nothing is sent anywhere
+npm test          # 40 tests. The real server runs with a pretend Google, GitHub and phone, so nothing is sent anywhere
 ```
 
 To look at the panel with invented visits, run these from the folder above and open http://localhost:5173/stats/ with any password:

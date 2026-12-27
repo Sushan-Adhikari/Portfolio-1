@@ -381,7 +381,7 @@ export default function ContactSection({ data }) {
                   <h4>Meeting</h4>
                   <p>
                     <a href="/meet/" className="text-link">
-                      Book a video call
+                      Book a time with me
                     </a>
                   </p>
                 </div>

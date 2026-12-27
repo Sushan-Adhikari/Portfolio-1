@@ -2,26 +2,31 @@
 import { DurableObject } from 'cloudflare:workers'
 import { Counter, Limits, readMessage, sha } from './counter.js'
 import { history, progress, publish, readContent } from './github.js'
-import { connected, google, newId } from './google.js'
-import { freeStarts, readRequest, readSettings, starts, USUAL } from './slots.js'
+import { connected, google } from './google.js'
+import { DAY, human, json, site, who } from './http.js'
+import { meetings } from './meetings.js'
+import { newKeys, push, readPush } from './push.js'
+import { schedule } from './schedule.js'
+import { upgrade } from './slots.js'
+import { declined, remember, reminders } from './watch.js'
+import { when } from './events.js'
 
-const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
-const who = (request) => ({ address: request.headers.get('CF-Connecting-IP') ?? '', agent: request.headers.get('User-Agent') ?? '' })
-const DAY = 24 * 3600e3, QUARTER = 15 * 60e3
+const QUARTER = 15 * 60e3
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url), origin = request.headers.get('Origin'), origins = env.ORIGINS.split(' ')
     if (origin && !origins.includes(origin)) return json({ message: 'This page may not use this server.' }, 403)
     const cors = origin ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {}
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE', 'Access-Control-Max-Age': '86400' } })
-    const reply = await answer(request, url, env, origin).catch((e) => { if (e.shown) return json({ message: e.message }, e.status); console.error(e); return json({ message: 'The server had a problem.' }, 500) })
+    const reply = await answer(request, url, env, origin, (work) => ctx.waitUntil(work)).catch((e) => { if (e.shown) return json({ message: e.message }, e.status); console.error(e); return json({ message: 'The server had a problem.' }, 500) })
     for (const [k, v] of Object.entries(cors)) reply.headers.set(k, v)
     return reply
   },
 }
 
-async function answer(request, url, env, origin) {
+// `later` lets a visitor go on while a notification or a mail is still being sent
+async function answer(request, url, env, origin, later) {
   const book = env.BOOK.get(env.BOOK.idFromName('book')), path = `${request.method} ${url.pathname}`
   const read = async (longest) => { const t = await request.text(); if (t.length > longest) return null; try { return JSON.parse(t) } catch { return null } }
 
@@ -44,25 +49,41 @@ async function answer(request, url, env, origin) {
     if (!(await book.mayWrite(address))) return json({ message: 'That is a lot of messages. Please try again later, or write an email.' }, 429)
     if (!(await human(String(body.token ?? ''), address, env))) return json({ message: 'The check that you are a person did not work. Please try again.', again: true }, 403)
     await book.keep(message, address, spot(request))
+    later(book.ring({ title: `Message from ${message.name}`, body: message.subject, part: 'visits', tag: 'message' }))
     return json({ kept: true, mailed: await mail(message, env) })
   }
 
-  if (path === 'GET /times' || url.pathname.startsWith('/meeting')) return meetings(request, url, path, env, book, origin, read)
+  if (path === 'GET /times' || url.pathname.startsWith('/meeting')) return meetings(request, url, path, env, book, origin, read, later)
 
-  if (/^\/(report|messages|content|schedule)(\/|$)/.test(url.pathname)) {
+  if (/^\/(report|messages|content|schedule|session|sessions|push)(\/|$)/.test(url.pathname)) {
     if (!env.PANEL_PASSWORD) return json({ message: 'No password is set on the server yet.' }, 503)
-    const given = request.headers.get('Authorization')?.replace(/^Bearer /, '') ?? ''
+    const given = await sha(request.headers.get('Authorization')?.replace(/^Bearer /, '') ?? ''), door = await sha(env.PANEL_PASSWORD)
     // comparing two hashes takes equally long wherever the passwords differ
-    const right = (await sha(given)) === (await sha(env.PANEL_PASSWORD))
-    if (!(await book.mayEnter(who(request).address, right))) return json({ message: 'Too many wrong passwords. Try again in 15 minutes.' }, 429)
+    const { address } = who(request), session = await book.session(given, door), right = Boolean(session) || given === door
+    if (!(await book.mayEnter(address, right))) return json({ message: 'Too many wrong passwords. Try again in 15 minutes.' }, 429)
     if (!right) return json({ message: 'That password is not right.' }, 401)
-    return panel(request, url, path, env, book, read)
+    if (path === 'POST /session') {
+      if (given !== door) return json({ message: 'That password is not right.' }, 401)
+      return json({ session: await book.startSession((await read(500))?.name, door) }, 201)
+    }
+    return panel(request, url, path, env, book, read, session, door)
   }
   return json({ message: 'Nothing is here.' }, 404)
 }
 
 /** Everything behind the password. */
-async function panel(request, url, path, env, book, read) {
+async function panel(request, url, path, env, book, read, session, door) {
+  if (path === 'GET /sessions') return json({ sessions: (await book.sessions(door)).map((s) => ({ ...s, here: s.id === session })), key: await book.pushKey() })
+  const other = path.match(/^DELETE \/sessions\/([0-9a-f]{64})$/)?.[1]
+  if (path === 'DELETE /session' || other) { await book.endSession(other ?? session ?? ''); return json({ ended: true }) }
+  if (url.pathname.startsWith('/push')) {
+    if (!session) return json({ message: 'Please sign in again on this device.' }, 409)
+    if (path === 'PUT /push') { const to = readPush(await read(4000), env.PUSH_PLAIN === 'yes'); if (!to) return json({ message: 'This browser gave no address for notifications.' }, 400); await book.addPush(session, to); return json({ on: true }) }
+    if (path === 'DELETE /push') { await book.endPush(session); return json({ on: false }) }
+    if (path === 'POST /push/test') return json({ sent: await book.ring({ title: 'It works', body: 'Meetings, requests and messages show up like this.', part: 'phone', tag: 'test' }, session) })
+  }
+  if (url.pathname.startsWith('/schedule')) return schedule(request, url, path, env, book, read)
+
   if (path === 'GET /report') {
     const within = (name, low, high, usual) => Math.min(high, Math.max(low, Math.round(Number(url.searchParams.get(name) ?? usual)) || usual))
     return json(await book.report(within('days', 1, 366, 30), within('offset', -720, 840, 0)))
@@ -86,90 +107,10 @@ async function panel(request, url, path, env, book, read) {
     if (commit) return json(await progress(env, commit))
   }
 
-  if (path === 'GET /schedule') {
-    const settings = (await book.setting('meetings')) ?? USUAL
-    if (!connected(env)) return json({ settings, connected: false, meetings: [] })
-    const now = Date.now(), found = await google(env, 'list', { from: now - DAY, to: now + 90 * DAY })
-    return json({ settings, connected: true, meetings: found.meetings ?? [], problem: found.error ? 'Google Calendar does not answer. Please try again in a minute.' : '' })
-  }
-  if (path === 'PUT /schedule') {
-    const settings = readSettings(await read(20_000))
-    if (typeof settings === 'string') return json({ message: settings }, 400)
-    if (settings.on && !connected(env)) return json({ message: 'Connect Google Calendar first.' }, 400)
-    await book.set('meetings', settings)
-    return json({ settings })
-  }
-  const id = path.match(/^DELETE \/schedule\/([a-v0-9]{26,60})$/)?.[1]
-  if (id) return cancel(env, book, id, 'owner')
   return json({ message: 'Nothing is here.' }, 404)
 }
 
-async function cancel(env, book, id, by) {
-  const answer = await google(env, 'cancel', { id, by })
-  await book.forget()
-  if (answer.cancelled) return json({ cancelled: true })
-  if (answer.error === 'gone') return json({ message: 'This meeting does not exist any more.' }, 404)
-  if (answer.error === 'past') return json({ message: 'This meeting has already started.' }, 409)
-  return json({ message: 'The calendar does not answer. Please try again in a minute.' }, 502)
-}
-
-/** What visitors can do: see free times, book one, and look at or cancel their own meeting. */
-async function meetings(request, url, path, env, book, origin, read) {
-  const settings = await book.setting('meetings'), on = Boolean(settings?.on && connected(env))
-  if (path === 'GET /meetings') return json({ on }) // the contact section asks this
-  const away = () => json({ on: false, message: 'Meetings cannot be booked at the moment.' }, path === 'GET /times' ? 200 : 503)
-
-  if (path === 'GET /times') {
-    if (!on) return away()
-    const calendar = await book.calendar()
-    if (calendar.error) return json({ message: 'The calendar does not answer. Please try again in a minute.' }, 502)
-    const now = Date.now()
-    return json({ on, zone: settings.zone, note: settings.note, times: settings.lengths.map((length) => { const { free, taken } = starts(settings, calendar, length, now); return { length, starts: free, taken } }) })
-  }
-
-  if (path === 'POST /meetings') {
-    if (!origin) return json({ message: 'Only the site itself can use this.' }, 403)
-    if (!on) return away()
-    const body = await read(8000), wish = readRequest(body, settings)
-    if (typeof wish === 'string') return json({ message: wish }, 400)
-    if (!env.TURNSTILE_SECRET) return json({ message: 'Booking is not set up yet.' }, 503)
-    const taken = () => json({ message: 'Somebody was faster, or the time is no longer free. Please choose another one.', taken: true }, 409)
-    const calendar = await book.calendar()
-    if (calendar.error) return json({ message: 'The calendar does not answer. Please try again in a minute.' }, 502)
-    if (!freeStarts(settings, calendar, wish.length, Date.now()).includes(wish.start)) return taken()
-    const { address } = who(request)
-    if (!(await human(String(body.token ?? ''), address, env))) return json({ message: 'The check that you are a person did not work. Please try again.', again: true }, 403)
-    if (!(await book.mayBook(address))) return json({ message: 'That is a lot of bookings for one day. Please write a message instead.' }, 429)
-    const id = newId(), site = env.ORIGINS.split(' ')[0]
-    const made = await google(env, 'book', { id, start: wish.start, end: wish.start + wish.length * 60_000, gap: settings.gap, name: wish.name, email: wish.email, topic: wish.topic, zone: wish.zone, owner: env.OWNER, page: `${site}/meet/?m=${id}` })
-    await book.forget()
-    if (made.error === 'taken') return taken()
-    if (made.error === 'many') return json({ message: 'There are already two meetings with this email address. Please cancel one of them first.' }, 409)
-    if (made.error) return json({ message: 'The calendar did not answer, so it is not certain that this worked. Please look for an invitation in your mail before you try again.' }, 502)
-    return json({ meeting: forGuest(made.meeting) }, 201)
-  }
-
-  const [, method, id] = path.match(/^(GET|DELETE) \/meetings\/([a-v0-9]{26,60})$/) ?? []
-  if (!id) return json({ message: 'Nothing is here.' }, 404)
-  if (!connected(env) || !(await book.mayLook(who(request).address))) return json({ message: 'Please try again in a few minutes.' }, 429)
-  if (method === 'DELETE') return cancel(env, book, id, 'guest')
-  const found = await google(env, 'one', { id })
-  if (found.error === 'gone') return json({ message: 'This meeting does not exist any more.' }, 404)
-  return found.error ? json({ message: 'The calendar does not answer. Please try again in a minute.' }, 502) : json({ meeting: forGuest(found.meeting) })
-}
-const forGuest = ({ id, start, end, name, email, topic, meet }) => ({ id, start, end, name, email, topic, meet })
-
 const spot = ({ cf = {} }) => ({ country: cf.country, region: cf.region, city: cf.city, latitude: cf.latitude, longitude: cf.longitude })
-
-/** Asks Cloudflare whether the token belongs to a solved check from this site. */
-async function human(token, address, env) {
-  if (!token || token.length > 2048) return false
-  const reply = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token, remoteip: address }) })
-  const r = await reply.json().catch(() => ({}))
-  if (!r.success) return false
-  if (env.TURNSTILE_SECRET.startsWith('1x0000')) return true // the published test key has no real host name
-  return r.action === 'contact' && env.ORIGINS.split(' ').some((o) => new URL(o).hostname === r.hostname)
-}
 
 /** Sends the mail through Google, or with EmailJS and its private key. Without both the page sends it, as before. */
 async function mail(m, env) {
@@ -189,7 +130,7 @@ export class Book extends DurableObject {
     this.wrong = new Limits()
     this.looks = new Limits()
     this.busy = null // { until, answer }, so that Google is not asked for every visitor
-    ctx.blockConcurrencyWhile(async () => { if (!(await ctx.storage.getAlarm())) await ctx.storage.setAlarm(Date.now() + DAY) })
+    ctx.blockConcurrencyWhile(async () => { if (!(await ctx.storage.getAlarm())) await ctx.storage.setAlarm(Date.now() + 60e3) })
   }
   seen(body, from) { return this.counter.seen(body, from) }
   mayWrite(address) { return this.counter.mayWrite(address) }
@@ -200,13 +141,37 @@ export class Book extends DurableObject {
   set(name, value) { this.counter.set(name, value); this.busy = null }
   mayBook(address) { return this.counter.mayBook(address) }
   mayLook(address) { return this.looks.allow(address, 30, QUARTER, Date.now()) }
-  forget() { this.busy = null }
+  session(id, door) { return this.counter.session(id, door) }
+  sessions(door) { return this.counter.sessions(door) }
+  startSession(name, door) { return this.counter.startSession(name, door) }
+  endSession(id) { this.counter.endSession(id) }
+  async addPush(session, to) { this.counter.addPush(session, to); await this.changed() }
+  endPush(session) { for (const p of this.counter.pushes(session)) this.counter.removePush(p.endpoint) }
+  async keys() {
+    let keys = this.counter.setting('push keys')
+    if (!keys) { keys = await newKeys(); this.counter.set('push keys', keys) }
+    return keys
+  }
+  async pushKey() { return (await this.keys()).open }
+  /** Shows a notification on the owner's devices, or on one of them. Returns how many got it. */
+  async ring(message, session) {
+    const to = this.counter.pushes(session)
+    if (!to.length) return 0
+    const keys = await this.keys(), results = await Promise.all(to.map((p) => push(p, message, keys, site(this.env))))
+    results.forEach((r, i) => { if (r === 'gone') this.counter.removePush(to[i].endpoint) })
+    return results.filter((r) => r === 'sent').length
+  }
+  /** The calendar has changed: look at it again soon, for visitors and for reminders. */
+  async changed() { this.busy = null; this.counter.set('look', 0); await this.ctx.storage.setAlarm(Date.now() + 3000) }
   /** Busy times of the next weeks, at most two minutes old. Visitors who come together share one question to Google. */
   async calendar() {
     const now = Date.now()
     if (!this.busy || this.busy.until < now) {
       const asked = { until: now + 2 * 60e3 }
-      asked.answer = google(this.env, 'busy', { from: now - DAY, to: now + 62 * DAY }).then((a) => { if (a.error && this.busy === asked) this.busy = null; return a })
+      asked.answer = google(this.env, 'look', { from: now - DAY, to: now + 62 * DAY }).then((a) => {
+        if (a.error) { if (this.busy === asked) this.busy = null; return { error: a.error } }
+        return { busy: a.busy, booked: a.entries.filter((e) => e.kind === 'meeting' || (e.kind === 'request' && e.data.way !== 'propose')).map((e) => e.start) }
+      })
       this.busy = asked
     }
     return this.busy.answer
@@ -217,5 +182,34 @@ export class Book extends DurableObject {
     if (right) return !(c && c.until > now && c.n >= 10)
     return this.wrong.allow(address, 10, QUARTER, now) && this.wrong.allow('everyone', 200, QUARTER, now)
   }
-  async alarm() { this.counter.tidy(); await this.ctx.storage.setAlarm(Date.now() + DAY) }
+  /** Cleans up once a day. While a device wants notifications, it also looks at the calendar every quarter of an hour and reminds. */
+  async alarm() {
+    const c = this.counter, now = Date.now()
+    if ((c.setting('tidied') ?? 0) < now - DAY) { c.tidy(); c.set('tidied', now) }
+    let next = (c.setting('tidied') ?? now) + DAY
+    if (c.pushes().length && connected(this.env)) {
+      try { next = Math.min(next, await this.watch(now)) } catch (e) { console.error('Watching:', e.message); next = Math.min(next, now + QUARTER) }
+    }
+    await this.ctx.storage.setAlarm(Math.max(next, Date.now() + 1000))
+  }
+  async watch(now) {
+    const c = this.counter, { zone, remind } = upgrade(c.setting('meetings')), title = (e) => e.data.name || e.title
+    if ((c.setting('look') ?? 0) <= now) {
+      const found = await google(this.env, 'look', { from: now, to: now + 62 * DAY })
+      if (!found.error) {
+        const before = c.setting('known') ?? []
+        c.set('known', remember(found.entries))
+        for (const e of declined(before, found.entries)) await this.ring({ title: `Declined: ${title(e)}`, body: when(e.start, e.end, zone), part: 'meetings', tag: e.id })
+      }
+      c.set('look', now + QUARTER)
+    }
+    const known = c.setting('known') ?? [], done = (c.setting('reminded') ?? []).filter((k) => Number(k.split('@')[1]) > now)
+    for (const r of reminders(known, remind, done, now)) if (r.at <= now) {
+      done.push(r.key); c.set('reminded', done)
+      const { entry: e } = await google(this.env, 'one', { id: r.id }) // also shows whether it still exists
+      if (e) await this.ring({ title: `At ${when(e.start, e.end, zone).split(', ')[1].split(' ')[0]}: ${title(e)}`, body: [e.data.detail || e.data.typeName, e.place || (e.meet && 'Google Meet')].filter(Boolean).join('\n'), part: 'meetings', tag: e.id, link: e.meet })
+    }
+    c.set('reminded', done)
+    return Math.min(c.setting('look'), ...reminders(known, remind, done, now).map((r) => r.at))
+  }
 }

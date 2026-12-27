@@ -8,7 +8,7 @@ export async function google(env, action, more = {}) {
     // Google answers with a redirect to the result, which fetch follows
     const reply = await fetch(env.GOOGLE_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...more, action, key: env.GOOGLE_SCRIPT_KEY }), signal: AbortSignal.timeout(25_000) })
     const answer = await reply.json()
-    if (answer.error) console.error(`Google, ${action}: ${answer.error} ${answer.detail ?? ''}`)
+    if (answer.error && answer.error !== 'gone') console.error(`Google, ${action}: ${answer.error} ${answer.detail ?? ''}`)
     return answer
   } catch (e) {
     console.error(`Google, ${action}: ${e.message}`)

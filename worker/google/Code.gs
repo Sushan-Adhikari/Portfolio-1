@@ -1,9 +1,9 @@
-// The link between your Google Calendar and your portfolio. It runs in your own Google account, and
+// The link between your Google Calendar and your portfolio, version 2. It runs in your own Google account, and
 // only answers the portfolio's server, which knows the key below. setup.mjs fills the key in.
 // It needs the service "Google Calendar API" (Services, +, in the editor).
 
 var KEY = 'PUT_THE_KEY_HERE'
-var MARK = 'from=portfolio' // on every meeting made here. Nothing else in the calendar is changed or shown
+var VERSION = 2
 
 function doPost(e) {
   var out
@@ -25,66 +25,88 @@ function allow() {
   console.log('Everything is allowed. ' + MailApp.getRemainingDailyQuota() + ' mails can be sent today.')
 }
 
+// Only entries made by the portfolio are ever shown in detail, changed or removed. They carry from=portfolio.
 var ACTIONS = {
   hello: function () {
     busy(new Date(), new Date(Date.now() + 3600e3))
-    return { ok: true, zone: CalendarApp.getDefaultCalendar().getTimeZone(), mails: MailApp.getRemainingDailyQuota() }
+    return { ok: true, version: VERSION, zone: CalendarApp.getDefaultCalendar().getTimeZone(), mails: MailApp.getRemainingDailyQuota() }
   },
 
-  busy: function (ask) {
+  /**
+   * When you are busy, without a reason, and what the portfolio has put into the calendar.
+   * With `full`, which the server only asks for when you are signed in, also everything else that you see in Google Calendar.
+   */
+  look: function (ask) {
     var from = new Date(ask.from), to = new Date(ask.to)
-    return { busy: busy(from, to), booked: meetings(from, to).map(function (m) { return Date.parse(m.start.dateTime) }) }
+    return { version: VERSION, others: ask.full ? others(from, to) : undefined, busy: busy(from, to), entries: entries({ timeMin: from.toISOString(), timeMax: to.toISOString(), singleEvents: true, orderBy: 'startTime' }) }
   },
 
-  list: function (ask) { return { meetings: meetings(new Date(ask.from), new Date(ask.to)).map(short) } },
+  /** Classes, each of them once with its rule. */
+  classes: function () {
+    return { classes: entries({ privateExtendedProperty: 'kind=class', timeMin: new Date().toISOString(), singleEvents: false }).filter(function (m) { return m.rule }) }
+  },
 
   one: function (ask) {
     var m = find(ask.id)
-    return m ? { meeting: short(m) } : { error: 'gone' }
+    return m ? { entry: short(m) } : { error: 'gone' }
   },
 
-  book: function (ask) {
+  /** Makes an entry, or changes one. With `free` the time around it is looked at first, under a lock. */
+  save: function (ask) {
     var lock = LockService.getScriptLock()
     if (!lock.tryLock(15000)) return { error: 'taken' }
     try {
-      var start = new Date(ask.start), end = new Date(ask.end), gap = ask.gap * 60000
-      if (busy(new Date(start.getTime() - gap), new Date(end.getTime() + gap)).length) return { error: 'taken' }
-      var theirs = meetings(new Date(), new Date(Date.now() + 90 * 86400e3)).filter(function (m) { return guest(m).email.toLowerCase() === ask.email.toLowerCase() })
-      if (theirs.length >= 2) return { error: 'many' }
-      var made = Calendar.Events.insert({
-        id: ask.id,
-        summary: ask.owner + ' and ' + ask.name,
-        description: escape(ask.topic) + '\n\nTo cancel: ' + ask.page,
-        start: { dateTime: start.toISOString() },
-        end: { dateTime: end.toISOString() },
-        attendees: [{ email: ask.email, displayName: ask.name }],
-        guestsCanInviteOthers: false,
-        conferenceData: { createRequest: { requestId: ask.id, conferenceSolutionKey: { type: 'hangoutsMeet' } } },
-        extendedProperties: { private: { from: 'portfolio', topic: ask.topic, zone: ask.zone } }
-      }, 'primary', { conferenceDataVersion: 1, sendUpdates: 'all' })
+      var old = ask.change ? find(ask.id) : null
+      if (ask.change && !old) return { error: 'gone' }
+      if (ask.free) {
+        var own = old ? [Date.parse(old.start.dateTime), Date.parse(old.end.dateTime)] : [0, 0]
+        var clash = busy(new Date(ask.free[0]), new Date(ask.free[1])).some(function (b) {
+          return b[0] < own[0] || b[1] > own[1] || own[0] === own[1] // something sticks out of the entry's own time
+        })
+        if (clash) return { error: 'taken' }
+      }
+      if (ask.most) {
+        var theirs = entries({ timeMin: new Date().toISOString(), timeMax: new Date(Date.now() + 90 * 86400e3).toISOString(), singleEvents: true }).filter(function (m) { return (m.kind === 'meeting' || m.kind === 'request') && m.data.email === ask.most.email })
+        if (theirs.length >= ask.most.count) return { error: 'many' }
+      }
+      var event = {}, allowed = ['summary', 'description', 'location', 'start', 'end', 'recurrence', 'attendees', 'transparency', 'guestsCanInviteOthers']
+      allowed.forEach(function (k) { if (Object.prototype.hasOwnProperty.call(ask.event, k)) event[k] = ask.event[k] })
+      if (ask.data) { ask.data.from = 'portfolio'; event.extendedProperties = { private: ask.data } }
+      if (ask.meet === true && !(old && old.hangoutLink)) event.conferenceData = { createRequest: { requestId: ask.id.slice(0, 20) + Date.now(), conferenceSolutionKey: { type: 'hangoutsMeet' } } }
+      if (ask.meet === false && old && old.hangoutLink) event.conferenceData = null
+      var how = { conferenceDataVersion: 1, sendUpdates: ask.tell ? 'all' : 'none' }
+      if (!ask.change) event.id = ask.id
+      var made = short(ask.change ? Calendar.Events.patch(event, 'primary', ask.id, how) : Calendar.Events.insert(event, 'primary', how))
+      return { entry: made, before: old ? short(old) : null, mailed: letters(ask.mails) }
     } finally {
       lock.releaseLock()
     }
-    tell('Meeting with ' + ask.name + ', ' + when(start), ask.name + ' (' + ask.email + ') booked ' + (end - start) / 60000 + ' minutes.\n\n' + ask.topic + '\n\nIt is in your calendar: ' + made.htmlLink, ask.email)
-    return { meeting: short(made) }
   },
 
-  cancel: function (ask) {
+  remove: function (ask) {
     var m = find(ask.id)
     if (!m) return { error: 'gone' }
-    if (Date.parse(m.start.dateTime) < Date.now()) return { error: 'past' }
-    Calendar.Events.remove('primary', m.id, { sendUpdates: 'all' })
-    if (ask.by === 'guest') tell('Cancelled: ' + guest(m).displayName + ', ' + when(new Date(m.start.dateTime)), guest(m).displayName + ' (' + guest(m).email + ') cancelled the meeting. The time is free again.', guest(m).email)
-    return { cancelled: true }
+    var was = short(m)
+    if (ask.guest && was.kind !== 'meeting' && was.kind !== 'request') return { error: 'gone' }
+    if (ask.guest && was.start < Date.now()) return { error: 'past' }
+    Calendar.Events.remove('primary', m.id, { sendUpdates: ask.tell ? 'all' : 'none' })
+    return { removed: true, entry: was }
   },
 
+  /** Writes to you, or to the people in `to`. */
   mail: function (ask) {
-    MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), subject: ask.subject, body: ask.body, replyTo: ask.replyTo, name: 'Portfolio' })
+    var mine = Session.getEffectiveUser().getEmail()
+    MailApp.sendEmail({ to: (ask.to || [mine]).slice(0, 40).join(','), subject: ask.subject, body: ask.body, replyTo: ask.replyTo || mine, name: ask.name || 'Portfolio' })
     return { sent: true }
   }
 }
 
-/** Busy times in the calendars you own. Meetings marked as "free" do not count. */
+/** Sends mails next to a change. The change counts even when a mail does not go out. */
+function letters(list) {
+  try { (list || []).forEach(function (m) { ACTIONS.mail(m) }); return true } catch (problem) { console.error(problem); return false }
+}
+
+/** Busy times in the calendars you own. Entries marked as "free" do not count. */
 function busy(from, to) {
   var own = (Calendar.CalendarList.list({ minAccessRole: 'owner' }).items || []).map(function (c) { return { id: c.id } }).slice(0, 40)
   var found = Calendar.Freebusy.query({ timeMin: from.toISOString(), timeMax: to.toISOString(), items: own }).calendars, out = []
@@ -95,34 +117,57 @@ function busy(from, to) {
   return out
 }
 
-function meetings(from, to) {
-  return (Calendar.Events.list('primary', { privateExtendedProperty: MARK, timeMin: from.toISOString(), timeMax: to.toISOString(), singleEvents: true, orderBy: 'startTime', maxResults: 250 }).items || [])
-    .filter(function (m) { return m.status !== 'cancelled' && m.start.dateTime })
+function entries(how) {
+  var out = [], page
+  if (!how.privateExtendedProperty) how.privateExtendedProperty = 'from=portfolio'
+  how.maxResults = 250
+  do {
+    how.pageToken = page
+    var found = Calendar.Events.list('primary', how)
+    out = out.concat(found.items || [])
+    page = found.nextPageToken
+  } while (page && out.length < 1500)
+  return out.filter(function (m) { return m.status !== 'cancelled' && m.start && m.start.dateTime && ours(m) }).map(short)
 }
 
+/** Everything in the calendars that are ticked in Google Calendar, without the portfolio's own entries. */
+function others(from, to) {
+  var out = []
+  ;(Calendar.CalendarList.list({ minAccessRole: 'reader' }).items || []).filter(function (c) { return c.selected || c.primary }).slice(0, 15).forEach(function (c) {
+    try {
+      var found = Calendar.Events.list(c.id, { timeMin: from.toISOString(), timeMax: to.toISOString(), singleEvents: true, orderBy: 'startTime', maxResults: 500 }).items || []
+      found.forEach(function (m) {
+        var me = (m.attendees || []).filter(function (a) { return a.self })[0]
+        if (m.status === 'cancelled' || !m.start || m.eventType === 'workingLocation' || ours(m) || (me && me.responseStatus === 'declined')) return
+        out.push({
+          id: m.id, title: m.summary || 'No title', place: m.location || '', meet: m.hangoutLink || '', link: m.htmlLink || '', calendar: c.primary ? '' : c.summaryOverride || c.summary || '',
+          day: Boolean(m.start.date), from: m.start.date || Date.parse(m.start.dateTime), to: m.end.date || Date.parse(m.end.dateTime),
+          blocks: c.accessRole === 'owner' && m.transparency !== 'transparent',
+          note: String(m.description || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '').slice(0, 600)
+        })
+      })
+    } catch (problem) { console.error(problem) }
+  })
+  return out
+}
+
+function ours(m) { return Boolean(m.extendedProperties && m.extendedProperties.private && m.extendedProperties.private.from === 'portfolio') }
+
 function find(id) {
-  if (!/^[a-v0-9]{26,60}$/.test(id)) return null
+  if (!/^[a-v0-9]{26,60}(_[0-9TZ]{8,20})?$/.test(id)) return null
   try {
-    var m = Calendar.Events.get('primary', id), mine = m.extendedProperties && m.extendedProperties.private
-    return m.status !== 'cancelled' && mine && mine.from === 'portfolio' ? m : null
+    var m = Calendar.Events.get('primary', id)
+    return m.status !== 'cancelled' && ours(m) ? m : null
   } catch (missing) {
     return null
   }
 }
 
-function guest(m) {
-  var g = (m.attendees || []).filter(function (a) { return !a.organizer })[0] || {}
-  return { email: g.email || '', displayName: g.displayName || g.email || 'Guest', answer: g.responseStatus || '' }
-}
-
 function short(m) {
-  var g = guest(m), more = (m.extendedProperties && m.extendedProperties.private) || {}
-  return { id: m.id, start: Date.parse(m.start.dateTime), end: Date.parse(m.end.dateTime), name: g.displayName, email: g.email, answer: g.answer, topic: more.topic || '', zone: more.zone || '', meet: m.hangoutLink || '', link: m.htmlLink || '' }
+  var data = (m.extendedProperties && m.extendedProperties.private) || {}
+  return {
+    id: m.id, of: m.recurringEventId || '', kind: data.kind || 'meeting', start: Date.parse(m.start.dateTime), end: Date.parse(m.end.dateTime),
+    title: m.summary || '', place: m.location || '', meet: m.hangoutLink || '', link: m.htmlLink || '', rule: (m.recurrence || [])[0] || '', data: data,
+    guests: (m.attendees || []).filter(function (a) { return !a.organizer && !a.self }).map(function (a) { return { email: a.email, name: a.displayName || '', answer: a.responseStatus || '' } })
+  }
 }
-
-function tell(subject, body, replyTo) {
-  // the meeting is already made, so a mail that fails is not worth an error
-  try { MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), subject: subject, body: body, replyTo: replyTo, name: 'Portfolio' }) } catch (problem) { console.error(problem) }
-}
-function when(date) { return Utilities.formatDate(date, CalendarApp.getDefaultCalendar().getTimeZone(), "EEEE d MMMM, HH:mm") }
-function escape(text) { return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }

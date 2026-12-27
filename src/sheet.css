@@ -150,6 +150,38 @@
 }
 
 /* ---------- About ---------- */
+.moments {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-10);
+}
+
+.moments li {
+  flex: var(--ratio) 1 0;
+  min-width: 0;
+}
+
+.moments img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.moments figcaption {
+  margin-top: var(--space-2);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+.moments figcaption span {
+  display: block;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
 .about-columns {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -393,6 +425,14 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
   gap: var(--space-10) var(--space-6);
+}
+
+.project:focus {
+  outline: none;
+}
+
+.projects-all {
+  display: none;
 }
 
 .projects-more {
@@ -652,6 +692,16 @@
 }
 
 @media (max-width: 700px) {
+  /* the first photo on its own, the others next to each other */
+  .moments {
+    flex-wrap: wrap;
+    row-gap: var(--space-5);
+  }
+
+  .moments li:first-child {
+    flex-basis: 100%;
+  }
+
   .sheet-grid {
     padding-top: var(--space-12);
     padding-bottom: var(--space-12);
@@ -734,4 +784,44 @@
   max-width: 62ch;
   margin: var(--space-2) auto 0;
   font-size: 0.8125rem;
+}
+
+/* Phones show the first projects and a button for the rest, unless there is no script to answer it. */
+@media (max-width: 700px) and (scripting: enabled) {
+  .projects.is-short .is-later,
+  .projects-more.is-later {
+    display: none;
+  }
+
+  .projects-all {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin-top: var(--space-8);
+    border: 1px solid var(--link);
+    border-radius: 6px;
+    background: none;
+    color: var(--link);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
+/* The two lists of links fit next to each other on a phone. */
+@media (max-width: 700px) {
+  .footer .footer-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-8) var(--space-6);
+    text-align: left;
+  }
+
+  .footer .footer-links .footer-section ul li {
+    justify-content: flex-start;
+  }
+
+  .footer .footer-links .footer-section:last-child {
+    grid-column: 1 / -1;
+  }
 }

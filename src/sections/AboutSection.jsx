@@ -9,6 +9,23 @@ export default function AboutSection({ data }) {
         ))}
       </div>
 
+      {data.photos?.length ? (
+        <ul className="moments">
+          {data.photos.map(({ title, date, alt, image }) => (
+            // the share of the row follows the proportions, so that all photos are equally tall
+            <li key={title} style={{ '--ratio': image.width / image.height }}>
+              <figure>
+                <img src={image.src} width={image.width} height={image.height} alt={alt} loading="lazy" decoding="async" />
+                <figcaption>
+                  {date ? <span>{date}</span> : null}
+                  {title}
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
       <div className="about-columns">
         <div>
           <h3 className="sub-title">Research interests</h3>

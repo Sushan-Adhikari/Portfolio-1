@@ -109,6 +109,38 @@
         "href": "#research"
       }
     ],
+    "photos": [
+      {
+        "title": "Pitching Dr. Fish at Kathmandu University School of Management",
+        "date": "May 2024",
+        "alt": "Sushan in a dark suit on a stage, next to a screen that shows the Dr. Fish app",
+        "image": {
+          "src": "/img/photos/pitch-2024.webp",
+          "width": 1080,
+          "height": 720
+        }
+      },
+      {
+        "title": "In Bangkok for the Hult Prize summit",
+        "date": "June 2024",
+        "alt": "Sushan with a Hult Prize badge on a footbridge at night, above a busy road",
+        "image": {
+          "src": "/img/photos/bangkok-2024.webp",
+          "width": 900,
+          "height": 716
+        }
+      },
+      {
+        "title": "Convocation day at Kathmandu University",
+        "date": "July 2026",
+        "alt": "Sushan in a graduation gown and cap, holding the degree folder and flowers",
+        "image": {
+          "src": "/img/photos/convocation-2026.webp",
+          "width": 720,
+          "height": 892
+        }
+      }
+    ],
     "skillsTitle": "Technical skills",
     "skills": [
       {

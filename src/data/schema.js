@@ -43,6 +43,12 @@ export const SCHEMA = group('', {
     paragraphs: list('Paragraphs', 'paragraph', text('')),
     interests: list('Research interests', 'interest', line('')),
     news: list('News', 'news item', group('', { date: line('When'), text: text('Text'), href: link('Link', maybe) })),
+    photos: list('Photos, best three', 'photo', group('', {
+      title: line('Text under the photo'),
+      date: line('When', maybe),
+      image: { kind: 'picture', label: 'Photo' },
+      alt: line('What the photo shows, for people who cannot see it'),
+    }), maybe),
     skillsTitle: line('Heading of the skills'),
     skills: list('Skills', 'group of skills', group('', { title: line('Name'), tags: tags('Skills') })),
   }),
